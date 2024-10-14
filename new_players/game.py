@@ -4,7 +4,7 @@ import numpy as np
 
 
 class Game:
-    def __init__(self, num_learning_rounds, learner = None, report_every=100):
+    def __init__(self, num_learning_rounds, learner=None, report_every=100):
         self.p = learner
         self.win = 0
         self.loss = 0
@@ -15,7 +15,7 @@ class Game:
     def run(self):
         d, p, p2, winner = self.reset_round()
 
-        state = self.get_starting_state(p,p2)
+        state = self.get_starting_state(p, p2)
 
         while True:
             p1_action = p.get_action(state)
@@ -39,19 +39,17 @@ class Game:
                 break
 
             state = self.get_state(p, p1_action, p2)
-            p.update(state,0)
-
+            p.update(state, 0)
 
         if winner is None:
-            winner = self.determine_winner(p,p2)
-
+            winner = self.determine_winner(p, p2)
 
         if winner == Constants.player1:
             self.win += 1
-            p.update(self.get_ending_state(p,p1_action,p2),1)
+            p.update(self.get_ending_state(p, p1_action, p2), 1)
         else:
             self.loss += 1
-            p.update(self.get_ending_state(p,p1_action,p2),-1)
+            p.update(self.get_ending_state(p, p1_action, p2), -1)
 
         self.game += 1
 
@@ -65,26 +63,27 @@ class Game:
 
     def report(self):
         if self.game % self._num_learning_rounds == 0:
-            print(str(self.game) +" : "  +str(self.win / (self.win + self.loss)))
+            print(str(self.game) + " : " +
+                  str(self.win / (self.win + self.loss)))
         elif self.game % self._report_every == 0:
             print(str(self.win / (self.win + self.loss)))
 
-    def get_state(self,player1,p1_action, player2):
+    def get_state(self, player1, p1_action, player2):
         return (player1.get_hand_value(), player2.get_original_showing_value())
 
-    def get_starting_state(self,player1, player2):
+    def get_starting_state(self, player1, player2):
         return (player1.get_hand_value(), player2.get_showing_value())
 
-    def get_ending_state(self,player1,p1_action, player2):
+    def get_ending_state(self, player1, p1_action, player2):
         return (player1.get_hand_value(), player2.get_hand_value())
 
-    def determine_winner(self,player1,player2):
+    def determine_winner(self, player1, player2):
         if player1.get_hand_value() == 21 or (player1.get_hand_value() > player2.get_hand_value() and player1.get_hand_value() <= 21):
             return Constants.gambler
         else:
             return Constants.dealer
 
-    def determine_if_bust(self,player):
+    def determine_if_bust(self, player):
         if player.get_hand_value() > 21:
             return True
         else:
@@ -108,14 +107,15 @@ class Game:
 
         return d, p, p2, winner
 
+
 class Deck:
     def __init__(self):
 
         self.shuffle()
 
     def shuffle(self):
-        cards = (np.arange(0,10) + 1)
-        cards = np.repeat(cards,4*3) #4 suits x 3 decks
+        cards = (np.arange(0, 10) + 1)
+        cards = np.repeat(cards, 4*3)  # 4 suits x 3 decks
         np.random.shuffle(cards)
         self._cards = cards.tolist()
 
