@@ -27,7 +27,7 @@ class Player:
         return self._original_showing_value
 
     def hit(self, deck):
-        card_value = deck.draw()
+        card_name, card_value = deck.draw()
         self._hand.append(card_value)
 
     def stay(self):
