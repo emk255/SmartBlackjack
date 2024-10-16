@@ -1,6 +1,6 @@
 from constants import Constants
 
-class Gambler:
+class Player:
   def __init__(self) -> None:
     self._hand = []
     self._original_showing_value = 0

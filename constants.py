@@ -1,5 +1,7 @@
 class Constants:
   hit = 'hit'
   stay = 'stay'
-  gambler = 'gambler'
+  double = 'double'
+  split = 'split'
+  player = 'player'
   dealer = 'dealer'
