@@ -1,5 +1,6 @@
 from constants import Constants
 from player import Player
+from dealer import Dealer
 import random
 from q_learner import QLearner
 import matplotlib.pyplot as plt
@@ -21,7 +22,7 @@ class Game:
         """Runs the blackjack game for a set number of rounds"""
         for _ in range(self.num_learning_rounds):
             deck, player, dealer, winner = self.reset_round()
-            state = self.get_starting_state(player, dealer)
+            state = self.get_state(player, dealer) 
             # blackjack
             blackjack = False
             if player.get_original_showing_value() == 21:
@@ -29,30 +30,30 @@ class Game:
                 if dealer.get_original_showing_value() != 21:
                     winner = Constants.player1
 
-            while True and not blackjack:
+            while not winner and not blackjack:
                 player_action = player.get_action(state)
-                dealer_action = dealer.get_action(state)
-
                 if player_action == Constants.hit:
                     player.hit(deck)
-
-                if dealer_action == Constants.hit:
-                    dealer.hit(deck)
+                else: #action is to stay
+                    break
 
                 if self.is_bust(player):
                     winner = Constants.player2
                     break
 
+            while not winner and not blackjack:
+                dealer_action = dealer.get_action()
+                if dealer_action == Constants.hit:
+                    dealer.hit(deck)
+                else: #action is to stay
+                    break
                 if self.is_bust(dealer):
                     winner = Constants.player1
                     break
 
-                if player_action == Constants.stay and dealer_action == Constants.stay:
-                    break
-
-                # Update state and continue
-                state = self.get_state(player, dealer)
-                player.update(state, 0)
+            # Update state and continue
+            state = self.get_state(player, dealer)
+            player.update(state, 0)
 
             # Finalize the game and update Q-values with the result
             if winner is None:
@@ -63,9 +64,7 @@ class Game:
 
                 player.update(self.get_final_state(
                     player, dealer), 1.5 if blackjack else 1)  # Win 3:2 reward
-
-
-            if winner == Constants.player2:
+            elif winner == Constants.player2:
                 self.loss += 1
                 player.update(self.get_final_state(
                     player, dealer), -1)  # Loss penalty
@@ -81,8 +80,8 @@ class Game:
         # End of learning
         print("Learning finished!")
         self.learner._learning = False
-        self.win = 0
-        self.loss = 0
+        # self.win = 0
+        # self.loss = 0
 
         # # Plot the win rate history after the game ends
         # self.plot_win_rate()
@@ -93,6 +92,7 @@ class Game:
         if total_games > 0:
             win_rate = self.win / total_games
             self.win_rate_history.append(win_rate)
+            # print(win_rate, total_games, self.win)
 
     def report(self):
         if self.game_count % self.num_learning_rounds == 0:
@@ -106,9 +106,9 @@ class Game:
         """Return a tuple representing the state: player's hand value and dealer's showing value"""
         return (player.get_hand_value(), dealer.get_original_showing_value())
 
-    def get_starting_state(self, player, dealer):
-        """Initial state is the player's hand value and the dealer's visible card"""
-        return (player.get_hand_value(), dealer.get_showing_value())
+    # def get_starting_state(self, player, dealer):
+    #     """Initial state is the player's hand value and the dealer's visible card"""
+    #     return (player.get_hand_value(), dealer.get_showing_value())
 
     def get_final_state(self, player, dealer):
         """Final state is the hand values of both players"""
@@ -119,10 +119,12 @@ class Game:
         player_value = player.get_hand_value()
         dealer_value = dealer.get_hand_value()
 
-        if player_value > dealer_value and player_value <= 21 or dealer_value > 21:
+        if player_value > dealer_value:
             return Constants.player1
-        else:
+        elif player_value < dealer_value:
             return Constants.player2
+        else:
+            return None
 
     def is_bust(self, player):
         """Check if a player has gone bust (hand value > 21)"""
@@ -132,7 +134,7 @@ class Game:
         """Reset the game state and deal cards to players"""
         deck = Deck()  # Assumes Deck is defined elsewhere
         player = self.learner
-        dealer = Player()
+        dealer = Dealer()
 
         player.reset_hand()
         dealer.reset_hand()
@@ -184,5 +186,5 @@ class Deck:
                        'QD', 'QC', 'QS', 'KH', 'KD', 'KC', 'KS']
 
     def draw(self):
-        card = self._cards.random.choice()
+        card = random.sample(self._cards, 1)[0]
         return (card, self._card_def[card])
