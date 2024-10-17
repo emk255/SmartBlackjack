@@ -13,6 +13,7 @@ class Game:
         self.report_every = report_every
         self.win = 0
         self.loss = 0
+        self.tie = 0
         self.game_count = 1
         self.win_rate_history = []  # List to store win rates over time
 
@@ -21,8 +22,14 @@ class Game:
         for _ in range(self.num_learning_rounds):
             deck, player, dealer, winner = self.reset_round()
             state = self.get_starting_state(player, dealer)
+            # blackjack
+            blackjack = False
+            if player.get_original_showing_value() == 21:
+                blackjack = True
+                if dealer.get_original_showing_value() != 21:
+                    winner = Constants.player1
 
-            while True:
+            while True and not blackjack:
                 player_action = player.get_action(state)
                 dealer_action = dealer.get_action(state)
 
@@ -53,12 +60,19 @@ class Game:
 
             if winner == Constants.player1:
                 self.win += 1
+
                 player.update(self.get_final_state(
-                    player, dealer), 1)  # Win reward
-            else:
+                    player, dealer), 1.5 if blackjack else 1)  # Win 3:2 reward
+
+
+            if winner == Constants.player2:
                 self.loss += 1
                 player.update(self.get_final_state(
                     player, dealer), -1)  # Loss penalty
+            else:
+                self.tie += 1
+                player.update(self.get_final_state(
+                    player, dealer), 0)
 
             self.game_count += 1
             self.update_win_rate()
