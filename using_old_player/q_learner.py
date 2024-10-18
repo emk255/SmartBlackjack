@@ -15,8 +15,6 @@ class QLearner(Player):
         self._epsilon = epsilon
         self._learning = True  # Set this to False after learning rounds
 
-    def get_original_showing_value(self):
-        return sum(self._hand[:2])
     def get_action(self, state):
         """Choose an action using epsilon-greedy strategy"""
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:

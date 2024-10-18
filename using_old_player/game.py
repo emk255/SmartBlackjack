@@ -22,38 +22,39 @@ class Game:
         """Runs the blackjack game for a set number of rounds"""
         for _ in range(self.num_learning_rounds):
             deck, player, dealer, winner = self.reset_round()
-            state = self.get_state(player, dealer) 
+            state = self.get_state(player, dealer)
+
             # blackjack
             blackjack = False
-            if player.get_original_showing_value() == 21:
+            if player.get_hand_value() == 21:
                 blackjack = True
-                if dealer.get_original_showing_value() != 21:
+                if dealer.get_hand_value() != 21:
                     winner = Constants.player1
 
             while not winner and not blackjack:
                 player_action = player.get_action(state)
                 if player_action == Constants.hit:
                     player.hit(deck)
-                else: #action is to stay
+                else:  # action is to stay
                     break
 
                 if self.is_bust(player):
                     winner = Constants.player2
                     break
 
+                # Update state and continue
+                state = self.get_state(player, dealer)
+                player.update(state, 0)
+
             while not winner and not blackjack:
                 dealer_action = dealer.get_action()
                 if dealer_action == Constants.hit:
                     dealer.hit(deck)
-                else: #action is to stay
+                else:  # action is to stay
                     break
                 if self.is_bust(dealer):
                     winner = Constants.player1
                     break
-
-            # Update state and continue
-            state = self.get_state(player, dealer)
-            player.update(state, 0)
 
             # Finalize the game and update Q-values with the result
             if winner is None:
@@ -61,9 +62,9 @@ class Game:
 
             if winner == Constants.player1:
                 self.win += 1
-
                 player.update(self.get_final_state(
                     player, dealer), 1.5 if blackjack else 1)  # Win 3:2 reward
+
             elif winner == Constants.player2:
                 self.loss += 1
                 player.update(self.get_final_state(
@@ -132,7 +133,7 @@ class Game:
 
     def reset_round(self):
         """Reset the game state and deal cards to players"""
-        deck = Deck()  # Assumes Deck is defined elsewhere
+        deck = Deck()
         player = self.learner
         dealer = Dealer()
 
@@ -158,31 +159,27 @@ class Game:
         plt.show()
 
 
-
-
-
-
 class Deck:
     def __init__(self):
         self._card_def = {
-        '2H': 2, '3H': 3, '4H': 4, '5H': 5, '6H': 6, '7H': 7, '8H': 8, '9H': 9,
-        '10H': 10, 'JH': 10, 'QH': 10, 'KH': 10, 'AH': 11,
-    
-        '2D': 2, '3D': 3, '4D': 4, '5D': 5, '6D': 6, '7D': 7, '8D': 8, '9D': 9,
-        '10D': 10, 'JD': 10, 'QD': 10, 'KD': 10, 'AD': 11,
-    
-        '2C': 2, '3C': 3, '4C': 4, '5C': 5, '6C': 6, '7C': 7, '8C': 8, '9C': 9,
-        '10C': 10, 'JC': 10, 'QC': 10, 'KC': 10, 'AC': 11,
-    
-        '2S': 2, '3S': 3, '4S': 4, '5S': 5, '6S': 6, '7S': 7, '8S': 8, '9S': 9,
-        '10S': 10, 'JS': 10, 'QS': 10, 'KS': 10, 'AS': 11
+            '2H': 2, '3H': 3, '4H': 4, '5H': 5, '6H': 6, '7H': 7, '8H': 8, '9H': 9,
+            '10H': 10, 'JH': 10, 'QH': 10, 'KH': 10, 'AH': 11,
+
+            '2D': 2, '3D': 3, '4D': 4, '5D': 5, '6D': 6, '7D': 7, '8D': 8, '9D': 9,
+            '10D': 10, 'JD': 10, 'QD': 10, 'KD': 10, 'AD': 11,
+
+            '2C': 2, '3C': 3, '4C': 4, '5C': 5, '6C': 6, '7C': 7, '8C': 8, '9C': 9,
+            '10C': 10, 'JC': 10, 'QC': 10, 'KC': 10, 'AC': 11,
+
+            '2S': 2, '3S': 3, '4S': 4, '5S': 5, '6S': 6, '7S': 7, '8S': 8, '9S': 9,
+            '10S': 10, 'JS': 10, 'QS': 10, 'KS': 10, 'AS': 11
         }
 
-        self._cards = ['AH', 'AD', 'AC', 'AS', '2H', '2D', '2C', '2S', '3H', 
-                       '3D', '3C', '3S', '4H', '4D', '4C', '4S', '5H', '5D', 
-                       '5C', '5S', '6H', '6D', '6C', '6S', '7H', '7D', '7C', 
-                       '7S', '8H', '8D', '8C', '8S', '9H', '9D', '9C', '9S', 
-                       '10H', '10D', '10C', '10S', 'JH', 'JD', 'JC', 'JS', 'QH', 
+        self._cards = ['AH', 'AD', 'AC', 'AS', '2H', '2D', '2C', '2S', '3H',
+                       '3D', '3C', '3S', '4H', '4D', '4C', '4S', '5H', '5D',
+                       '5C', '5S', '6H', '6D', '6C', '6S', '7H', '7D', '7C',
+                       '7S', '8H', '8D', '8C', '8S', '9H', '9D', '9C', '9S',
+                       '10H', '10D', '10C', '10S', 'JH', 'JD', 'JC', 'JS', 'QH',
                        'QD', 'QC', 'QS', 'KH', 'KD', 'KC', 'KS']
 
     def draw(self):
