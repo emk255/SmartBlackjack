@@ -17,6 +17,8 @@ class Game:
         self.tie = 0
         self.game_count = 1
         self.win_rate_history = []  # List to store win rates over time
+        self.reward_history = []
+        self.reward = 0
 
     def run(self):
         """Runs the blackjack game for a set number of rounds"""
@@ -59,20 +61,28 @@ class Game:
             # Finalize the game and update Q-values with the result
             if winner is None:
                 winner = self.determine_winner(player, dealer)
-
+            reward = 0
             if winner == Constants.player1:
                 self.win += 1
+                reward = 1.5 if blackjack else 1
                 player.update(self.get_final_state(
-                    player, dealer), 1.5 if blackjack else 1)  # Win 3:2 reward
+                    player, dealer), reward)  # Win 3:2 reward
+                
 
             elif winner == Constants.player2:
                 self.loss += 1
                 player.update(self.get_final_state(
                     player, dealer), -1)  # Loss penalty
+                reward = -1
+                
             else:
                 self.tie += 1
                 player.update(self.get_final_state(
                     player, dealer), 0)
+                reward = 0
+
+            self.reward += reward
+            self.reward_history.append(self.reward)
 
             self.game_count += 1
             self.update_win_rate()
@@ -158,6 +168,15 @@ class Game:
         plt.legend()
         plt.show()
 
+    def plot_profit_loss(self):
+        """Plot the reward history"""
+        plt.figure(figsize=(10, 6))
+        plt.plot(self.reward_history, label="Profit/Loss")
+        plt.xlabel("Games Played")
+        plt.ylabel("Profit/Loss")
+        plt.title("Profit/Loss Over Time")
+        plt.legend()
+        plt.show()
 
 class Deck:
     def __init__(self):

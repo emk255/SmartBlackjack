@@ -15,7 +15,7 @@ class QLearner(Player):
         self._epsilon = epsilon
         self._learning = True  # Set this to False after learning rounds
 
-    def get_action(self, state):
+    def get_action(self, state):    
         """Choose an action using epsilon-greedy strategy"""
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
             # Choose the action with the highest Q-value

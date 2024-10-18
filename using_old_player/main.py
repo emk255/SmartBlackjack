@@ -11,10 +11,13 @@ def main():
 
     # plot win rate for each round
     game.plot_win_rate()
+    game.plot_profit_loss()
 
     df = game.learner.get_optimal_strategy()
     print(df)
     df.to_csv('optimal_policy.csv')
+    print(f"Win Loss: {game.reward_history}")
+    print(f"profit/loss: {sum(game.reward_history)}")
 
 
 if __name__ == "__main__":
