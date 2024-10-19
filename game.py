@@ -1,13 +1,33 @@
 from constants import Constants
-from player import Player
 from dealer import Dealer
-import random
+from deck import Deck
 from q_learner import QLearner
 import matplotlib.pyplot as plt
 
+"""
+Designed to simulate and run the game of Blackjack using a Q-Learner agent.
+By playing a certain number of rounds, the learner makes optimal decisions 
+to increase the win probability. The class also tracks the win rate and
+reward (profit/loss) over time and contains tools to plot the win rate over time.
+
+Attributes:
+    learner (Learner): The Q-Learner agent that learns and plays game. Defaults to QLearner if not provided.
+    num_learning_rounds (int): The total number of rounds to be played for learning.
+    report_every (int): The frequency at which the current win rate is reported. Default to 100.
+    win (int): Counts the number of games learner has won.
+    loss (int): Counts the number of games learner has lost.
+    tie (int): Counts the number of games learner has tied.
+    game_count (int): The total number of rounds played (learning and testing).
+    win_rate_history (list): A list storing the win rate after each game.
+    reward_history (list): A list storing cumulative rewards after each game.
+    reward (int): Tracks the cumulative reward. 
+"""
 
 class Game:
     def __init__(self, num_learning_rounds, learner=None, report_every=100):
+        """
+        Initializes a new game instance with initial settings.
+        """
         # Default to QLearner if not provided
         self.learner = learner if learner else QLearner()
         self.num_learning_rounds = num_learning_rounds
@@ -21,7 +41,13 @@ class Game:
         self.reward = 0
 
     def run(self):
-        """Runs the blackjack game for a set number of rounds"""
+        """
+        Runs the blackjack game for a set number of learning rounds.
+        In each round, the function resets the game state, player and dealer 
+        take turns acting based on corresponding policies, and the learner updates
+        its Q-values based on the outcome of the game. Win rates and rewards are
+        tracked after each round.
+        """
         for _ in range(self.num_learning_rounds):
             deck, player, dealer, winner = self.reset_round()
             state = self.get_state(player, dealer)
@@ -98,7 +124,9 @@ class Game:
         # self.plot_win_rate()
 
     def update_win_rate(self):
-        """Calculates the current win rate and stores it in the win_rate_history list"""
+        """
+        Calculates the current win rate and stores it in the win_rate_history list.
+        """
         total_games = self.win + self.loss
         if total_games > 0:
             win_rate = self.win / total_games
@@ -106,6 +134,9 @@ class Game:
             # print(win_rate, total_games, self.win)
 
     def report(self):
+        """
+        Reports the current win rate at intervals of self.report_every.
+        """
         if self.game_count % self.num_learning_rounds == 0:
             win_rate = self.win / (self.win + self.loss)
             print(f"Game {self.game_count}: Win rate = {win_rate}")
@@ -114,7 +145,9 @@ class Game:
             print(f"Game {self.game_count}: Current win rate = {win_rate}")
 
     def get_state(self, player, dealer):
-        """Return a tuple representing the state: player's hand value and dealer's showing value"""
+        """
+        Return a tuple representing the state: player's hand value and dealer's showing value
+        """
         return (player.get_hand_value(), dealer.get_original_showing_value())
 
     # def get_starting_state(self, player, dealer):
@@ -177,30 +210,3 @@ class Game:
         plt.title("Profit/Loss Over Time")
         plt.legend()
         plt.show()
-
-class Deck:
-    def __init__(self):
-        self._card_def = {
-            '2H': 2, '3H': 3, '4H': 4, '5H': 5, '6H': 6, '7H': 7, '8H': 8, '9H': 9,
-            '10H': 10, 'JH': 10, 'QH': 10, 'KH': 10, 'AH': 11,
-
-            '2D': 2, '3D': 3, '4D': 4, '5D': 5, '6D': 6, '7D': 7, '8D': 8, '9D': 9,
-            '10D': 10, 'JD': 10, 'QD': 10, 'KD': 10, 'AD': 11,
-
-            '2C': 2, '3C': 3, '4C': 4, '5C': 5, '6C': 6, '7C': 7, '8C': 8, '9C': 9,
-            '10C': 10, 'JC': 10, 'QC': 10, 'KC': 10, 'AC': 11,
-
-            '2S': 2, '3S': 3, '4S': 4, '5S': 5, '6S': 6, '7S': 7, '8S': 8, '9S': 9,
-            '10S': 10, 'JS': 10, 'QS': 10, 'KS': 10, 'AS': 11
-        }
-
-        self._cards = ['AH', 'AD', 'AC', 'AS', '2H', '2D', '2C', '2S', '3H',
-                       '3D', '3C', '3S', '4H', '4D', '4C', '4S', '5H', '5D',
-                       '5C', '5S', '6H', '6D', '6C', '6S', '7H', '7D', '7C',
-                       '7S', '8H', '8D', '8C', '8S', '9H', '9D', '9C', '9S',
-                       '10H', '10D', '10C', '10S', 'JH', 'JD', 'JC', 'JS', 'QH',
-                       'QD', 'QC', 'QS', 'KH', 'KD', 'KC', 'KS']
-
-    def draw(self):
-        card = random.sample(self._cards, 1)[0]
-        return (card, self._card_def[card])

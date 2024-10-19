@@ -1,7 +1,7 @@
 from constants import Constants
 from player import Player
 """
-Represents the dealer in the Blackjack game.
+Represents the dealer in the Blackjack game. Extends the Player class.
 
 While inheritting most behaviors of Player class, the Dealer is different from 
 other players on the table in that they must hit when their value is less than 17.
@@ -31,6 +31,3 @@ class Dealer(Player):
             return Constants.hit
         else:
             return Constants.stay
-
-    def update(self, new_state, reward):
-        pass
