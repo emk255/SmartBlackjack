@@ -52,6 +52,10 @@ class QLearner(Player):
     def get_optimal_strategy(self):
         """Returns a DataFrame of optimal strategies based on Q-values"""
         df = pd.DataFrame(self._Q).transpose()
+        df.reset_index(inplace=True)
+        df.columns = ['player', 'dealer', 'hit', 'stay']
         df['optimal'] = df.apply(lambda x: Constants.hit if x[Constants.hit]
                                  > x[Constants.stay] else Constants.stay, axis=1)
+        df = df.sort_values(by=['player', 'dealer'])
+
         return df

@@ -17,7 +17,7 @@ def main():
     print(df)
     df.to_csv('optimal_policy.csv')
     print(f"Win Loss: {game.reward_history}")
-    print(f"profit/loss: {sum(game.reward_history)}")
+    print(f"profit/loss: {(game.reward)}")
 
 
 if __name__ == "__main__":
