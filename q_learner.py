@@ -15,6 +15,7 @@ Attributes:
     _learning (bool): Indicates if learner is in learning phase.
 """
 
+
 class QLearner(Player):
     def __init__(self, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
         """
@@ -29,11 +30,16 @@ class QLearner(Player):
         self._epsilon = epsilon
         self._learning = True  # Set this to False after learning rounds
 
-    def get_action(self, state):    
+    def get_action(self, state):
         """Choose an action using epsilon-greedy strategy"""
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
-            # Choose the action with the highest Q-value
-            action = max(self._Q[state], key=self._Q[state].get)
+
+            # all actions have same reward value
+            if len(set(self._Q[state].values())) == 1:
+                action = np.random.choice([Constants.hit, Constants.stay])
+            else:
+                # Choose the action with the highest Q-value
+                action = max(self._Q[state], key=self._Q[state].get)
         else:
             # Choose a random action (exploration)
             action = np.random.choice([Constants.hit, Constants.stay])

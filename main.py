@@ -19,7 +19,7 @@ def main():
     df = game.learner.get_optimal_strategy()
     print(df)
     df.to_csv('optimal_policy.csv')
-    print(f"Win Loss: {game.reward_history}")
+    # print(f"Win Loss: {game.reward_history}")
     print(f"profit/loss: {(game.reward)}")
 
 
