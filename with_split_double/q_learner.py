@@ -30,6 +30,7 @@ class QLearner(Player):
         self._epsilon = epsilon
         self._learning = True  # Set this to False after learning rounds
         self._split = False
+        self._double = True
         self._action_list = [Constants.hit, Constants.stay, Constants.double]
 
     def get_action(self, state):
@@ -38,6 +39,10 @@ class QLearner(Player):
         # if the two cards are the same, set split flag to true in game.py
         if self._split == True:
             self._action_list.append(Constants.split)
+
+        # should be set to false in game.py if it's no longer the first move
+        if self._double == False:
+            self._action_list.remove(Constants.double)
 
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
 
@@ -50,6 +55,10 @@ class QLearner(Player):
                 # remove split if not possible action
                 if not self._split and Constants.split in pos_actions:
                     del pos_actions[Constants.split]
+
+                # remove double if not possible action
+                if not self._double and Constants.double in pos_actions:
+                    del pos_actions[Constants.double]
 
                 # Choose the action with the highest Q-value
                 action = max(pos_actions, key=pos_actions.get)
