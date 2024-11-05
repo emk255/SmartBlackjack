@@ -29,27 +29,46 @@ class QLearner(Player):
         self._discount = discount_factor
         self._epsilon = epsilon
         self._learning = True  # Set this to False after learning rounds
+        self._split = False
+        self._action_list = [Constants.hit, Constants.stay, Constants.double]
 
     def get_action(self, state):
         """Choose an action using epsilon-greedy strategy"""
+
+        # if the two cards are the same, set split flag to true in game.py
+        if self._split == True:
+            self._action_list.append(Constants.split)
+
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
 
             # all actions have same reward value
             if len(set(self._Q[state].values())) == 1:
-                action = np.random.choice([Constants.hit, Constants.stay])
+                action = np.random.choice(self._action_list)
             else:
                 # Choose the action with the highest Q-value
-                action = max(self._Q[state], key=self._Q[state].get)
+                pos_actions = self._Q[state]
+                if not self._split and Constants.split in pos_actions:
+                    del pos_actions[Constants.split]
+                action = max(pos_actions, key=pos_actions.get)
         else:
             # Choose a random action (exploration)
-            action = np.random.choice([Constants.hit, Constants.stay])
+            action = np.random.choice(self._action_list)
             # Initialize state-action pair if not already present
             if state not in self._Q:
-                self._Q[state] = {Constants.hit: 0, Constants.stay: 0}
+                self._Q[state] = {
+                    Constants.hit: 0, Constants.stay: 0, Constants.split: 0, Constants.double: 0}
 
         # Store last action and state for Q-value update
         self._last_state = state
         self._last_action = action
+
+        # not sure if needed
+        if self._split == True:
+            self._action_list.remove(Constants.split)
+
+        # not sure if needed
+        # if action == Constants.double:
+        #     self._action_list.remove(Constants.double)
 
         return action
 
@@ -73,7 +92,7 @@ class QLearner(Player):
         """Returns a DataFrame of optimal strategies based on Q-values"""
         df = pd.DataFrame(self._Q).transpose()
         df.reset_index(inplace=True)
-        df.columns = ['player', 'dealer', 'hit', 'stay']
+        df.columns = ['player', 'dealer', 'hit', 'stay', 'split', 'double']
         df['optimal'] = df.apply(lambda x: Constants.hit if x[Constants.hit]
                                  > x[Constants.stay] else Constants.stay, axis=1)
         df = df.sort_values(by=['player', 'dealer'])
