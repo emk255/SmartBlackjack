@@ -45,10 +45,13 @@ class QLearner(Player):
             if len(set(self._Q[state].values())) == 1:
                 action = np.random.choice(self._action_list)
             else:
-                # Choose the action with the highest Q-value
                 pos_actions = self._Q[state]
+
+                # remove split if not possible action
                 if not self._split and Constants.split in pos_actions:
                     del pos_actions[Constants.split]
+
+                # Choose the action with the highest Q-value
                 action = max(pos_actions, key=pos_actions.get)
         else:
             # Choose a random action (exploration)
