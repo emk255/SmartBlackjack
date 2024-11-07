@@ -25,6 +25,10 @@ Attributes:
 
 
 class Game:
+    SPECIAL_DECK = {[2, 2]: "A", [3, 3]: "B", [4, 4]: "C", [5, 5]: "D",
+                    [6, 6]: "E", [7, 7]: "F", [8, 8]: "G", [9, 9]: "H",
+                    [10, 10]: "I", [11, 11]: "J"}
+
     def __init__(self, num_learning_rounds, learner=None, report_every=100):
         """
         Initializes a new game instance with initial settings.
@@ -88,7 +92,7 @@ class Game:
 
     # play_hand and play_split hand can be combined into one
     # return winner, reward
-    def play_hand(self, player, deck, dealer):
+    def play_hand(self, player: QLearner, deck: Deck, dealer: Dealer):
         """
         Executes Q-Learner's actions and returns the winner if the Q-Learner busts.
         When the player action is a split, calls play_split_hands helper function to deal with such instances.
@@ -120,7 +124,7 @@ class Game:
             state = self.get_state(player, dealer)
             player.update(state, 0)
 
-    def play_split_hands(self, player, deck, dealer, split_count=1, max_splits=3):
+    def play_split_hands(self, player: QLearner, deck: Deck, dealer: Dealer, split_count=1, max_splits=3):
         """
         Helper function to play hands during split action.
         """
@@ -164,7 +168,7 @@ class Game:
             player.update(state, 0)
         self.finalize_game(None, player, dealer)
 
-    def play_dealer_hand(self, dealer, deck, player):
+    def play_dealer_hand(self, dealer: Dealer, deck: Deck, player: QLearner):
         """
         Executes the dealer's moves and returns the winner
         """
@@ -226,21 +230,25 @@ class Game:
             print(f"Game {self.game_count}: Current win rate = {win_rate}")
 
     # update hand values as "A","B",... when (4,4)
-    def get_state(self, player, dealer):
+    def get_state(self, player: QLearner, dealer: Dealer):
         """
         Return a tuple representing the state: player's hand value and dealer's showing value
         """
+        if player.get_hand() in Game.SPECIAL_DECK:
+            return (Game.SPECIAL_DECK[player.get_hand()], dealer.get_original_showing_value())
         return (player.get_hand_value(), dealer.get_original_showing_value())
 
     # def get_starting_state(self, player, dealer):
     #     """Initial state is the player's hand value and the dealer's visible card"""
     #     return (player.get_hand_value(), dealer.get_showing_value())
 
-    def get_final_state(self, player, dealer):
+    def get_final_state(self, player: QLearner, dealer: Dealer):
         """Final state is the hand values of both players"""
+        if player.get_hand() in Game.SPECIAL_DECK:
+            return (Game.SPECIAL_DECK[player.get_hand()], dealer.get_original_showing_value())
         return (player.get_hand_value(), dealer.get_hand_value())
 
-    def determine_winner(self, player, dealer):
+    def determine_winner(self, player: QLearner, dealer: Dealer):
         """Determine the winner based on hand values"""
         player_value = player.get_hand_value()
         dealer_value = dealer.get_hand_value()
@@ -252,7 +260,7 @@ class Game:
         else:
             return None
 
-    def is_bust(self, player):
+    def is_bust(self, player: QLearner):
         """Check if a player has gone bust (hand value > 21)"""
         return player.get_hand_value() > 21
 
