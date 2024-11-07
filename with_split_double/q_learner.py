@@ -39,14 +39,16 @@ class QLearner(Player):
         This is the case when the first two cards that are dealt to the 
         player have the same value.
         """
-        return self._hand[0]==self._hand[1]
-    
+        return self._hand[0] == self._hand[1]
+
     def enable_split(self):
         """Enables the split option"""
         self._split = True
+
     def disable_split(self):
         """Disables the split option"""
         self._split = False
+
     def set_initial_split_hand(self, card):
         """Initializes a new hand after splitting with one card"""
         self._hand = [card]

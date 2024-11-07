@@ -23,6 +23,7 @@ Attributes:
     reward (int): Tracks the cumulative reward. 
 """
 
+
 class Game:
     def __init__(self, num_learning_rounds, learner=None, report_every=100):
         """
@@ -48,12 +49,20 @@ class Game:
         its Q-values based on the outcome of the game. Win rates and rewards are
         tracked after each round.
         """
+        # need to update state so that it's "[a,b]"?
+        # each split hand is playing a different dealer end state in
+        # play_split_hands, finalize_game finishes two different games
+        # logically won't add rewards for splits, how do we solve this
+        # state is all the cards in the hand? then we can treat each hand as
+        # a q_learner, then play those, add rewards together
+        # final state = first two cards?
         for _ in range(self.num_learning_rounds):
             deck, player, dealer, winner = self.reset_round()
-            state = self.get_state(player, dealer)
+            state = self.get_state(player, dealer)  # ??
 
             if player.can_split():
                 player.enable_split()
+
             # blackjack
             blackjack = False
             if player.get_hand_value() == 21 and dealer.get_hand_value() != 21:
@@ -63,10 +72,11 @@ class Game:
                 winner = self.play_hand(player, deck, dealer)
 
             if winner is None and not player.can_split():
-                winner = self.play_dealer_hand(dealer, deck, player)
-            
+                self.play_dealer_hand(dealer, deck, player)
+
             if not player.can_split():
                 self.finalize_game(winner, player, dealer, blackjack)
+
         # End of learning
         print("Learning finished!")
         self.learner._learning = False
@@ -75,6 +85,9 @@ class Game:
 
         # # Plot the win rate history after the game ends
         # self.plot_win_rate()
+
+    # play_hand and play_split hand can be combined into one
+    # return winner, reward
     def play_hand(self, player, deck, dealer):
         """
         Executes Q-Learner's actions and returns the winner if the Q-Learner busts.
@@ -86,12 +99,16 @@ class Game:
             if action == Constants.hit:
                 player.hit(deck)
                 if self.is_bust(player):
+                    # no state, reward updated? finalize hand?
                     return Constants.player2
             elif action == Constants.split:
                 p1 = QLearner()
                 p2 = QLearner()
                 p1.set_initial_split_hand(player.get_hand()[0])
+                # p1.hit
+                # self.play_hand(include all of play_split_hands)
                 p2.set_initial_split_hand(player.get_hand()[1])
+                # p2.hit
                 self.play_split_hands(p1, deck, dealer)
                 self.play_split_hands(p2, deck, dealer)
                 return
@@ -102,21 +119,23 @@ class Game:
 
             state = self.get_state(player, dealer)
             player.update(state, 0)
+
     def play_split_hands(self, player, deck, dealer, split_count=1, max_splits=3):
         """
         Helper function to play hands during split action.
         """
-        player.hit(deck) #automatically hits once after split
+        player.hit(deck)  # automatically hits once after split
         blackjack = False
         if player.get_hand_value() == 21:
             blackjack = True
             self.finalize_game(None, player, dealer, blackjack)
             return
 
-        if player.get_hand()[0] == 11: #when aces are split, player cannot do anything more
-            self.finalize_game(None, player, dealer, blackjack)   
+        # when aces are split, player cannot do anything more
+        if player.get_hand()[0] == 11:
+            self.finalize_game(None, player, dealer, blackjack)
             return
-        
+
         if player.can_split():
             player.enable_split()
         if split_count == max_splits:
@@ -128,21 +147,23 @@ class Game:
                 player.hit(deck)
                 if self.is_bust(player):
                     self.finalize_game(Constants.player2, player, dealer)
-                    return 
+                    return
             elif action == Constants.split and split_count < max_splits:
                 p1 = QLearner()
                 p2 = QLearner()
                 p1.set_initial_split_hand(player.get_hand()[0])
                 p2.set_initial_split_hand(player.get_hand()[1])
-                self.play_split_hands(p1, deck, dealer, split_count+1, max_splits)
-                self.play_split_hands(p2, deck, dealer, split_count+1, max_splits)
-
+                self.play_split_hands(
+                    p1, deck, dealer, split_count+1, max_splits)
+                self.play_split_hands(
+                    p2, deck, dealer, split_count+1, max_splits)
                 return
             else:
                 break
             state = self.get_state(player, dealer)
             player.update(state, 0)
         self.finalize_game(None, player, dealer)
+
     def play_dealer_hand(self, dealer, deck, player):
         """
         Executes the dealer's moves and returns the winner
@@ -152,6 +173,7 @@ class Game:
             if self.is_bust(dealer):
                 return Constants.player1
         return self.determine_winner(player, dealer)
+
     def finalize_game(self, winner, player, dealer, blackjack=False):
         """Update game stats, rewards, and Q-values based on the game outcome."""
         if winner is None:
@@ -163,13 +185,13 @@ class Game:
             reward = 1.5 if blackjack else 1
             player.update(self.get_final_state(
                 player, dealer), reward)  # Win 3:2 reward
-    
+
         elif winner == Constants.player2:
             self.loss += 1
             player.update(self.get_final_state(
                 player, dealer), -1)  # Loss penalty
             reward = -1
-            
+
         else:
             self.tie += 1
             player.update(self.get_final_state(
@@ -181,6 +203,7 @@ class Game:
         self.game_count += 1
         self.update_win_rate()
         self.report()
+
     def update_win_rate(self):
         """
         Calculates the current win rate and stores it in the win_rate_history list.
@@ -202,6 +225,7 @@ class Game:
             win_rate = self.win / (self.win + self.loss)
             print(f"Game {self.game_count}: Current win rate = {win_rate}")
 
+    # update hand values as "A","B",... when (4,4)
     def get_state(self, player, dealer):
         """
         Return a tuple representing the state: player's hand value and dealer's showing value
