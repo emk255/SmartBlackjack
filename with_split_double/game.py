@@ -53,13 +53,14 @@ class Game:
         its Q-values based on the outcome of the game. Win rates and rewards are
         tracked after each round.
         """
-        # need to update state so that it's "[a,b]"?
+
         # each split hand is playing a different dealer end state in
         # play_split_hands, finalize_game finishes two different games
         # logically won't add rewards for splits, how do we solve this
-        # state is all the cards in the hand? then we can treat each hand as
-        # a q_learner, then play those, add rewards together
-        # final state = first two cards?
+        # treat (a,a) hand as a special type of hand
+        # if split:
+        # conquer splits, return winner and reward
+        # merge rewards for original hand of (a,a)
         for _ in range(self.num_learning_rounds):
             deck, player, dealer, winner = self.reset_round()
             state = self.get_state(player, dealer)  # ??
@@ -178,7 +179,7 @@ class Game:
                 return Constants.player1
         return self.determine_winner(player, dealer)
 
-    def finalize_game(self, winner, player, dealer, blackjack=False):
+    def finalize_game(self, winner, player: QLearner, dealer: Dealer, blackjack=False):
         """Update game stats, rewards, and Q-values based on the game outcome."""
         if winner is None:
             winner = self.determine_winner(player, dealer)
@@ -229,23 +230,19 @@ class Game:
             win_rate = self.win / (self.win + self.loss)
             print(f"Game {self.game_count}: Current win rate = {win_rate}")
 
-    # update hand values as "A","B",... when (4,4)
     def get_state(self, player: QLearner, dealer: Dealer):
         """
         Return a tuple representing the state: player's hand value and dealer's showing value
         """
+        # update hand values as "A","B",... when (4,4)
         if player.get_hand() in Game.SPECIAL_DECK:
             return (Game.SPECIAL_DECK[player.get_hand()], dealer.get_original_showing_value())
         return (player.get_hand_value(), dealer.get_original_showing_value())
 
-    # def get_starting_state(self, player, dealer):
-    #     """Initial state is the player's hand value and the dealer's visible card"""
-    #     return (player.get_hand_value(), dealer.get_showing_value())
-
     def get_final_state(self, player: QLearner, dealer: Dealer):
         """Final state is the hand values of both players"""
         if player.get_hand() in Game.SPECIAL_DECK:
-            return (Game.SPECIAL_DECK[player.get_hand()], dealer.get_original_showing_value())
+            return (Game.SPECIAL_DECK[player.get_hand()], dealer.get_hand_value())
         return (player.get_hand_value(), dealer.get_hand_value())
 
     def determine_winner(self, player: QLearner, dealer: Dealer):
