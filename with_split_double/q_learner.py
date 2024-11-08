@@ -108,8 +108,8 @@ class QLearner(Player):
         """Return the reward of the state"""
         # Check if new_state exists in the Q-table
         if state in self._Q:
-            # Calculate the future reward (discounted max Q-value for the next state)
-            reward = self._discount * max(self._Q[state].values())
+            # Calculate the reward (discounted max Q-value for the next state)
+            reward = max(self._Q[state].values())
         else:
             reward = 0
         return reward
@@ -118,11 +118,21 @@ class QLearner(Player):
         """Update the Q-value based on the received reward"""
         if self._learning:
             old_value = self._Q[self._last_state][self._last_action]
-            future_reward = self.get_reward(new_state)
+            future_reward = self._discount * self.get_reward(new_state)
 
             # Q-learning formula to update the Q-value
             self._Q[self._last_state][self._last_action] = (1 - self._learning_rate) * old_value + \
                 self._learning_rate * (reward + future_reward)
+
+    def split_update(self, state, reward):
+        "Update the Q-value based on the received reward if the action was split"
+        if self._learning:
+            old_value = self._Q[state][Constants.split]
+            future_reward = self._discount * reward
+
+            # Q-learning formula to update the Q-value
+            self._Q[state][Constants.split] = (1 - self._learning_rate) * old_value + \
+                self._learning_rate * future_reward
 
     def get_optimal_strategy(self):
         """Returns a DataFrame of optimal strategies based on Q-values"""
