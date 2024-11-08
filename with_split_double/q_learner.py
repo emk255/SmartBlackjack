@@ -57,11 +57,11 @@ class QLearner(Player):
         """Choose an action using epsilon-greedy strategy"""
 
         # if the two cards are the same, set split flag to true in game.py
-        if self._split == True:
+        if self._split == True and Constants.split not in self._action_list:
             self._action_list.append(Constants.split)
 
         # should be set to false in game.py if it's no longer the first move
-        if self._double == False:
+        if self._double == False and Constants.double in self._action_list:
             self._action_list.remove(Constants.double)
 
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
@@ -104,17 +104,21 @@ class QLearner(Player):
 
         return action
 
+    def get_reward(self, state):
+        """Return the reward of the state"""
+        # Check if new_state exists in the Q-table
+        if state in self._Q:
+            # Calculate the future reward (discounted max Q-value for the next state)
+            reward = self._discount * max(self._Q[state].values())
+        else:
+            reward = 0
+        return reward
+
     def update(self, new_state, reward):
         """Update the Q-value based on the received reward"""
         if self._learning:
             old_value = self._Q[self._last_state][self._last_action]
-            # Check if new_state exists in the Q-table
-            if new_state in self._Q:
-                # Calculate the future reward (discounted max Q-value for the next state)
-                future_reward = self._discount * \
-                    max(self._Q[new_state].values())
-            else:
-                future_reward = 0
+            future_reward = self.get_reward(new_state)
 
             # Q-learning formula to update the Q-value
             self._Q[self._last_state][self._last_action] = (1 - self._learning_rate) * old_value + \
