@@ -107,8 +107,8 @@ class Game:
                     # no state, reward updated? finalize hand?
                     return Constants.player2
             elif action == Constants.split:
-                p1 = QLearner()
-                p2 = QLearner()
+                p1 = QLearner(player._Q, player._last_state, player._last_action) # implement new split 
+                p2 = QLearner(player._Q, player._last_state, player._last_action)
                 p1.set_initial_split_hand(player.get_hand()[0])
                 # p1.hit
                 # self.play_hand(include all of play_split_hands)

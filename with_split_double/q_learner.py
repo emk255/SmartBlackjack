@@ -17,14 +17,14 @@ Attributes:
 
 
 class QLearner(Player):
-    def __init__(self, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
+    def __init__(self, q_table = {}, last_state = None, last_action = None, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
         """
         Initializes Q-Learner with given parameters.
         """
         super().__init__()
-        self._Q = {}  # Q-value table, state -> action-value pairs
-        self._last_state = None
-        self._last_action = None
+        self._Q = q_table  # Q-value table, state -> action-value pairs
+        self._last_state = last_state
+        self._last_action = last_action
         self._learning_rate = learning_rate
         self._discount = discount_factor
         self._epsilon = epsilon
