@@ -25,9 +25,9 @@ Attributes:
 
 
 class Game:
-    SPECIAL_DECK = {[2, 2]: "A", [3, 3]: "B", [4, 4]: "C", [5, 5]: "D",
-                    [6, 6]: "E", [7, 7]: "F", [8, 8]: "G", [9, 9]: "H",
-                    [10, 10]: "I", [11, 11]: "J"}
+    SPECIAL_DECK = {(2, 2): "A", (3, 3): "B", (4, 4): "C", (5, 5): "D",
+                (6, 6): "E", (7, 7): "F", (8, 8): "G", (9, 9): "H",
+                (10, 10): "I", (11, 1): "J"} # (1,11) not possible with ace impl 
 
     def __init__(self, num_learning_rounds, learner=None, report_every=100):
         """

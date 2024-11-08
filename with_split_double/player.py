@@ -21,7 +21,7 @@ class Player:
         """
         Returns: The list of a player's current hand.
         """
-        return self._hand
+        return tuple(self._hand)
 
     def get_hand_value(self):
         """
@@ -38,10 +38,13 @@ class Player:
         total value, and new hand accordingly.
         """
         card_name, card_value = deck.draw()
-        if 'A' in card_name:  # implement ace
+        if 'A' in card_name:
             self._ace_count += 1
+            if self._total_hand_val > 10: 
+                card_value = 1
+            else: 
+                card_value = 11
         self._total_hand_val += card_value
-        # ace implementation not accounted for here
         self._hand.append(card_value)
 
     def reset_hand(self):
