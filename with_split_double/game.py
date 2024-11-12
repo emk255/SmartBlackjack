@@ -101,11 +101,14 @@ class Game:
         state = self.get_state(player, dealer)
         while True:
             action = player.get_action(state)
-            if action == Constants.hit:
-                player.hit(deck)
+            if action == Constants.double and not player._double:
+                    action = Constants.hit
+            if action == Constants.double:
+                player.double(deck)
                 if self.is_bust(player):
-                    # no state, reward updated? finalize hand?
                     return Constants.player2
+                player.double_update()
+                
             elif action == Constants.split:
                 p1 = QLearner(player._Q, player._last_state, player._last_action) # implement new split 
                 p2 = QLearner(player._Q, player._last_state, player._last_action)
@@ -117,8 +120,12 @@ class Game:
                 self.play_split_hands(p1, deck, dealer)
                 self.play_split_hands(p2, deck, dealer)
                 return
-            elif action == Constants.double:
-                break
+            elif action == Constants.hit:
+                player.hit(deck)
+                if self.is_bust(player):
+                    # no state, reward updated? finalize hand?
+                    return Constants.player2
+                
             else:  # Stay
                 break
 

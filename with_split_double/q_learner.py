@@ -33,6 +33,9 @@ class QLearner(Player):
         self._double = True
         self._action_list = [Constants.hit, Constants.stay, Constants.double]
 
+
+    
+
     def can_split(self):
         """
         Returns true if a player's current hand can split. 
@@ -132,6 +135,16 @@ class QLearner(Player):
 
             # Q-learning formula to update the Q-value
             self._Q[state][Constants.split] = (1 - self._learning_rate) * old_value + \
+                self._learning_rate * future_reward
+            
+    def double_update(self, state, reward):
+        "Update the Q-value based on the received reward if the action was double"
+        if self._learning:
+            old_value = self._Q[state][Constants.double]
+            future_reward = self._discount * (reward*2)
+
+            # Q-learning formula to update the Q-value
+            self._Q[state][Constants.double] = (1 - self._learning_rate) * old_value + \
                 self._learning_rate * future_reward
 
     def get_optimal_strategy(self):
