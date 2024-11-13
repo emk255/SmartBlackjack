@@ -64,24 +64,24 @@ class QLearner(Player):
         # should be set to false in game.py if it's no longer the first move
         if self._double == False and Constants.double in self._action_list:
             self._action_list.remove(Constants.double)
-        # print(self._split, self._action_list)
+        print(state, self._split, self._action_list)
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
             # all actions have same reward value
             if len(set(self._Q[state].values())) == 1:
                 action = np.random.choice(self._action_list)
             else:
-                # pos_actions = self._Q[state]
+                pos_actions = self._Q[state]
 
-                # # remove split if not possible action
-                # if not self._split and Constants.split in pos_actions:
-                #     del pos_actions[Constants.split]
+                # remove split if not possible action
+                if not self._split and Constants.split in pos_actions:
+                    del pos_actions[Constants.split]
 
-                # # remove double if not possible action
-                # if not self._double and Constants.double in pos_actions:
-                #     del pos_actions[Constants.double]
+                # remove double if not possible action
+                if not self._double and Constants.double in pos_actions:
+                    del pos_actions[Constants.double]
 
                 # Choose the action with the highest Q-value
-                action = max(self._Q[state], key=self._Q[state].get)
+                action = max(pos_actions, key=pos_actions.get)
         else:
             # Choose a random action (exploration)
             action = np.random.choice(self._action_list)

@@ -89,18 +89,20 @@ class Game:
             staying_hands = []
             hands = [player]
             cum_reward = 0
-            for hand in hands:
-                print(len(hands))
-                hand.disable_split()
+            idx = 0 
+            while idx < len(hands):
+                hand = hands[idx]
+                print(len(hands), idx)
                 
                 while True:
                     # print(cnt)
+                    hand.disable_split()
                     if hand.can_split():
                         hand.enable_split()
                     state = self.get_state(hand, dealer)
                     action = player.get_action(state)
 
-                    # print(hand.can_split(), hand, action)
+                    print(hand.can_split(), hand, action)
                     if action == Constants.hit:
                         hand.hit(deck)
                         if self.is_bust(player):
@@ -111,6 +113,7 @@ class Game:
                         staying_hands.append(hand)
                         break
                     elif action == Constants.split:
+                        print(True)
                         self.game_count += 1
                         hand.split_update(state, 0)
                         p1 = QLearner(hand._Q, player._last_state, player._last_action) # implement new split 
@@ -118,15 +121,15 @@ class Game:
                         p1.set_initial_split_hand(hand.get_hand()[0])
                         p1.hit(deck)
                         # print(p1)
-                        state = self.get_state(p1, dealer)
-                        p1.update(state, 0)
+                        # state = self.get_state(p1, dealer)
+                        # p1.split_update(state, 0)
                         hands.append(p1)
 
                         p2.set_initial_split_hand(hand.get_hand()[1])
                         p2.hit(deck)
                         # print(p2)
-                        state = self.get_state(p2, dealer)
-                        p2.update(state, 0)
+                        # state = self.get_state(p2, dealer)
+                        # p2.split_update(state, 0)
                         hands.append(p2)
 
                         break
@@ -140,7 +143,7 @@ class Game:
                         else:
                             player.double_update(state, 0)
                         break
-                    cnt+=1
+                idx+=1
             dealer_bust = False
             if len(staying_hands)!=0: #if there is a staying hand
                 #dealer's turn

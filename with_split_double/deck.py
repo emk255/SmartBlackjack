@@ -24,5 +24,7 @@ class Deck:
         Draws a card randomly from the deck without replacement.
         Returns: A tuple containing the card identifier and card value.
         """
-        card = random.sample(self._cards, 1)[0]
+        card = random.choice(self._cards) 
+        self._cards.remove(card)
+        print(len(self._cards))
         return card
