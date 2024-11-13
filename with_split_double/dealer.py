@@ -19,7 +19,7 @@ class Dealer(Player):
         """
         Returns: the value of dealer's first card that is visible to players.
         """
-        return self._hand[0]
+        return self._hand[0].value
     
     def get_action(self):
         """

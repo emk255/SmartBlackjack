@@ -42,7 +42,7 @@ class QLearner(Player):
         This is the case when the first two cards that are dealt to the 
         player have the same value.
         """
-        return self._hand[0] == self._hand[1]
+        return self._hand[0].rank == self._hand[1].rank
 
     def enable_split(self):
         """Enables the split option"""

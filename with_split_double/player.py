@@ -6,14 +6,16 @@ Attributes:
     _total_hand_val (int): The total value of player's hand incoporating Aces.
     _ace_count (int): Tracks the number of Aces in player's hand
 """
-
+from deck import Deck
+from card import Card
+from typing import List
 
 class Player:
     def __init__(self):
         """
         Initializes a new Player with empty hand with 0 total value and 0 aces.
         """
-        self._hand = []
+        self._hand: List[Card] = []
         self._total_hand_val = 0
         self._ace_count = 0
 
@@ -32,20 +34,20 @@ class Player:
             self._ace_count -= 1
         return self._total_hand_val
 
-    def hit(self, deck):
+    def hit(self, deck: Deck):
         """
         Draws a single card from the deck, adjust the updated Ace count, 
         total value, and new hand accordingly.
         """
-        card_name, card_value = deck.draw()
-        if 'A' in card_name:
+        card = deck.draw()
+        if card.get_rank() == "Ace":
             self._ace_count += 1
             if self._total_hand_val > 10: 
-                card_value = 1
+                card.set_value(1)
             else: 
-                card_value = 11
-        self._total_hand_val += card_value
-        self._hand.append(card_value)
+                card.set_value(11)
+        self._total_hand_val += card.get_value()
+        self._hand.append(card)
 
     def reset_hand(self):
         """
