@@ -33,9 +33,6 @@ class QLearner(Player):
         self._double = True
         self._action_list = [Constants.hit, Constants.stay, Constants.double]
 
-
-    
-
     def can_split(self):
         """
         Returns true if a player's current hand can split. 
@@ -55,10 +52,11 @@ class QLearner(Player):
     def set_initial_split_hand(self, card):
         """Initializes a new hand after splitting with one card"""
         self._hand = [card]
+        self._total_hand_val = card.value
+        self._ace_count = 1 if card.rank == "Ace" else 0
 
     def get_action(self, state):
         """Choose an action using epsilon-greedy strategy"""
-
         # if the two cards are the same, set split flag to true in game.py
         if self._split == True and Constants.split not in self._action_list:
             self._action_list.append(Constants.split)
@@ -66,25 +64,24 @@ class QLearner(Player):
         # should be set to false in game.py if it's no longer the first move
         if self._double == False and Constants.double in self._action_list:
             self._action_list.remove(Constants.double)
-
+        # print(self._split, self._action_list)
         if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
-
             # all actions have same reward value
             if len(set(self._Q[state].values())) == 1:
                 action = np.random.choice(self._action_list)
             else:
-                pos_actions = self._Q[state]
+                # pos_actions = self._Q[state]
 
-                # remove split if not possible action
-                if not self._split and Constants.split in pos_actions:
-                    del pos_actions[Constants.split]
+                # # remove split if not possible action
+                # if not self._split and Constants.split in pos_actions:
+                #     del pos_actions[Constants.split]
 
-                # remove double if not possible action
-                if not self._double and Constants.double in pos_actions:
-                    del pos_actions[Constants.double]
+                # # remove double if not possible action
+                # if not self._double and Constants.double in pos_actions:
+                #     del pos_actions[Constants.double]
 
                 # Choose the action with the highest Q-value
-                action = max(pos_actions, key=pos_actions.get)
+                action = max(self._Q[state], key=self._Q[state].get)
         else:
             # Choose a random action (exploration)
             action = np.random.choice(self._action_list)
@@ -100,6 +97,7 @@ class QLearner(Player):
         # not sure if needed
         if self._split == True:
             self._action_list.remove(Constants.split)
+            self._split = False
 
         # not sure if needed
         # if action == Constants.double:
@@ -130,6 +128,7 @@ class QLearner(Player):
     def split_update(self, state, reward):
         "Update the Q-value based on the received reward if the action was split"
         if self._learning:
+            # print(self._Q[state])
             old_value = self._Q[state][Constants.split]
             future_reward = self._discount * reward
 

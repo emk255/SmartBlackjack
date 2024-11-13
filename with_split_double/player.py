@@ -19,6 +19,10 @@ class Player:
         self._total_hand_val = 0
         self._ace_count = 0
 
+    def __str__(self):
+        hand_str = ', '.join(str(card) for card in self._hand)
+        return f"Hand: {hand_str} | Total Value: {self._total_hand_val}"
+    
     def get_hand(self):
         """
         Returns: The list of a player's current hand.

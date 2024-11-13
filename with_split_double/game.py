@@ -61,7 +61,10 @@ class Game:
         # if split:
         # conquer splits, return winner and reward
         # merge rewards for original hand of (a,a)
-        for _ in range(self.num_learning_rounds):
+        def pair_of_aces(hand):
+            return hand[0].rank == "Ace" and hand[1].rank =="Ace"
+        for i in range(self.num_learning_rounds):
+            print(i, "====="*20)
             deck, player, dealer, winner = self.reset_round()
             orig_hand = player.get_hand()
             #handle blackjack
@@ -85,18 +88,19 @@ class Game:
         
             staying_hands = []
             hands = [player]
-            # if player.can_split():
-            #     player.enable_split()
             cum_reward = 0
             for hand in hands:
+                print(len(hands))
                 hand.disable_split()
+                
                 while True:
+                    # print(cnt)
                     if hand.can_split():
                         hand.enable_split()
                     state = self.get_state(hand, dealer)
                     action = player.get_action(state)
 
-                    print(hand.can_split(), hand.get_hand(), action)
+                    # print(hand.can_split(), hand, action)
                     if action == Constants.hit:
                         hand.hit(deck)
                         if self.is_bust(player):
@@ -113,14 +117,14 @@ class Game:
                         p2 = QLearner(hand._Q, player._last_state, player._last_action)
                         p1.set_initial_split_hand(hand.get_hand()[0])
                         p1.hit(deck)
-                        print(p1.get_hand())
+                        # print(p1)
                         state = self.get_state(p1, dealer)
                         p1.update(state, 0)
                         hands.append(p1)
 
                         p2.set_initial_split_hand(hand.get_hand()[1])
                         p2.hit(deck)
-                        print(p2.get_hand())
+                        # print(p2)
                         state = self.get_state(p2, dealer)
                         p2.update(state, 0)
                         hands.append(p2)
@@ -136,6 +140,7 @@ class Game:
                         else:
                             player.double_update(state, 0)
                         break
+                    cnt+=1
             dealer_bust = False
             if len(staying_hands)!=0: #if there is a staying hand
                 #dealer's turn

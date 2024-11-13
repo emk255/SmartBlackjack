@@ -6,9 +6,9 @@ def main():
     """
     Sets up game environment, executes series of learning rounds, then plots the results of agent's performance over time. Also outputs the optimal strategy learned by the Q-learner to a csv file. 
     """
-    num_learning_rounds = 9000
+    num_learning_rounds = 500
     game = Game(num_learning_rounds, QLearner())  # Q learner
-    number_of_test_rounds = 200
+    number_of_test_rounds = 100
     for k in range(0, number_of_test_rounds):
         game.run()
 
