@@ -90,6 +90,7 @@ class Game:
             staying_hands = []
             hands = [player]
             split = False
+            doubled = False
             cum_reward = 0
             idx = 0 
             while idx < len(hands):
@@ -101,6 +102,10 @@ class Game:
                         hand.enable_split()
                     
                     action = player.get_action(state)
+
+                    # If the player has more than 2 cards, they can't double
+                    if action == Constants.double and len(hand.get_hand())>2:
+                        action = Constants.hit
 
                     print(hand.can_split(), hand, action)
                     if action == Constants.hit:
@@ -128,20 +133,21 @@ class Game:
                         p2.update(state, 0)
                         if pair_of_aces(orig_hand):
                             staying_hands.extend([p1,p2])
+                            
                         else:
                             hands.extend([p1,p2])
 
                         break
                     elif action == Constants.double: # needs modifications
                         hand.hit(deck)
+                        doubled = True
+                        # Need a way to track the reward and double it for double
                         if self.is_bust(hand):
                             cum_reward-=2
                             self.loss+=1
-                        if not player._double:
-                            action = Constants.hit
-                        else:
-                            player.double_update(state, 0)
-                        break
+                            break
+                        staying_hands.append(hand)
+                        hand.disable_double()
                     state = self.get_state(hand, dealer)
                     player.update(state, 0)
                 idx+=1
@@ -156,13 +162,19 @@ class Game:
             for hand in staying_hands:
                 winner = self.determine_winner(hand, dealer)
                 if dealer_bust or winner == Constants.player1:
+                    if doubled:
+                        cum_reward+=2
+                    else:
+                        cum_reward+=1
                     self.win+=1
-                    cum_reward+=1
                     if hand.get_hand_value()==21: #split on aces or tens resulting in BJ
                         cum_reward+=0.5
                 elif winner == Constants.player2:
                     self.loss+=1
-                    cum_reward-=1
+                    if doubled:
+                        cum_reward-=2
+                    else:
+                        cum_reward-=1
                 else:
                     self.tie+=1
             if split:
