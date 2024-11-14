@@ -53,7 +53,7 @@ class QLearner(Player):
     def set_initial_split_hand(self, card):
         """Initializes a new hand after splitting with one card"""
         self._hand = [card]
-        self._total_hand_val = card.value
+        self._total_hand_val = 11 if card.rank == "Ace" else card.value # split aces are always 11
         self._ace_count = 1 if card.rank == "Ace" else 0
 
     def get_action(self, state):
