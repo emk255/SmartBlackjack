@@ -18,7 +18,8 @@ Attributes:
 
 class QLearner(Player):
     _Q = {}
-    def __init__(self, last_state = None, last_action = None, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
+
+    def __init__(self, last_state=None, last_action=None, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
         """
         Initializes Q-Learner with given parameters.
         """
@@ -53,7 +54,8 @@ class QLearner(Player):
     def set_initial_split_hand(self, card):
         """Initializes a new hand after splitting with one card"""
         self._hand = [card]
-        self._total_hand_val = 11 if card.rank == "Ace" else card.value # split aces are always 11
+        # split aces are always 11
+        self._total_hand_val = 11 if card.rank == "Ace" else card.value
         self._ace_count = 1 if card.rank == "Ace" else 0
 
     def get_action(self, state):
@@ -66,6 +68,7 @@ class QLearner(Player):
         if self._double == False and Constants.double in self._action_list:
             self._action_list.remove(Constants.double)
         print(state, self._split, self._action_list)
+
         if state in QLearner._Q and np.random.uniform(0, 1) < self._epsilon:
             # all actions have same reward value
             if len(set(QLearner._Q[state].values())) == 1:
@@ -101,9 +104,7 @@ class QLearner(Player):
             self._action_list.remove(Constants.split)
             self._split = False
 
-        # not sure if needed
-        # if action == Constants.double:
-        #     self._action_list.remove(Constants.double)
+        self._double = False
 
         return action
 
@@ -137,7 +138,7 @@ class QLearner(Player):
             # Q-learning formula to update the Q-value
             QLearner._Q[state][Constants.split] = (1 - self._learning_rate) * old_value + \
                 self._learning_rate * future_reward
-            
+
     def double_update(self, state, reward):
         "Update the Q-value based on the received reward if the action was double"
         if self._learning:
@@ -154,20 +155,23 @@ class QLearner(Player):
         df.reset_index(inplace=True)
 
         card_order = {
-            'Twos': 22, 'Threes': 23, 'Fours': 24, 'Fives': 25, 'Sixes': 26, 
-            'Sevens': 27, 'Eights': 28, 'Nines': 29, 'Tens': 30, 'Aces':31
+            'Twos': 22, 'Threes': 23, 'Fours': 24, 'Fives': 25, 'Sixes': 26,
+            'Sevens': 27, 'Eights': 28, 'Nines': 29, 'Tens': 30, 'Aces': 31
         }
         df.columns = ['player', 'dealer', 'hit', 'stay', 'split', 'double']
+
         def sort_key(value):
             if str(value).isdigit():
                 return int(value)
             return card_order.get(value, 0)
         # Sort by 'player' and 'dealer' for organized output
         df['player_sort'] = df['player'].apply(sort_key)
-        df = df.sort_values(by=['player_sort', 'dealer']).drop(columns='player_sort').reset_index(drop=True)
+        df = df.sort_values(by=['player_sort', 'dealer']).drop(
+            columns='player_sort').reset_index(drop=True)
         for row, col in df.iterrows():
             if str(col['player']).isdigit():
                 df.at[row, 'optimal'] = col[['hit', 'stay', 'double']].idxmax()
             else:
-                df.at[row, 'optimal'] = col[['hit', 'stay', 'split', 'double']].idxmax()        
+                df.at[row, 'optimal'] = col[[
+                    'hit', 'stay', 'split', 'double']].idxmax()
         return df
