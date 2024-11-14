@@ -25,9 +25,9 @@ Attributes:
 
 
 class Game:
-    SPECIAL_DECK = {(2, 2): "A", (3, 3): "B", (4, 4): "C", (5, 5): "D",
-                (6, 6): "E", (7, 7): "F", (8, 8): "G", (9, 9): "H",
-                (10, 10): "I", (11, 1): "J"} # (1,11) not possible with ace impl 
+    SPECIAL_DECK = {(2, 2): "Twos", (3, 3): "Threes", (4, 4): "Fours", (5, 5): "Fives",
+                (6, 6): "Sixes", (7, 7): "Sevens", (8, 8): "Eights", (9, 9): "Nines",
+                (10, 10): "Tens", (11, 1): "Aces"} # (1,11) not possible with ace impl 
 
     def __init__(self, num_learning_rounds, learner=None, report_every=100):
         """
@@ -66,6 +66,7 @@ class Game:
         for i in range(self.num_learning_rounds):
             print(i, "====="*20)
             deck, player, dealer, winner = self.reset_round()
+            orig_player = player
             orig_hand = player.get_hand()
             #handle blackjack
             if player.get_hand_value() == 21 and dealer.get_hand_value() != 21:
@@ -88,24 +89,23 @@ class Game:
         
             staying_hands = []
             hands = [player]
+            split = False
             cum_reward = 0
             idx = 0 
             while idx < len(hands):
                 hand = hands[idx]
-                print(len(hands), idx)
-                
+                state = self.get_state(hand, dealer)
                 while True:
-                    # print(cnt)
                     hand.disable_split()
                     if hand.can_split():
                         hand.enable_split()
-                    state = self.get_state(hand, dealer)
+                    
                     action = player.get_action(state)
 
                     print(hand.can_split(), hand, action)
                     if action == Constants.hit:
                         hand.hit(deck)
-                        if self.is_bust(player):
+                        if self.is_bust(hand):
                             cum_reward-=1
                             self.loss+=1
                             break
@@ -113,36 +113,37 @@ class Game:
                         staying_hands.append(hand)
                         break
                     elif action == Constants.split:
-                        print(True)
+                        split = True
                         self.game_count += 1
-                        hand.split_update(state, 0)
-                        p1 = QLearner(hand._Q, player._last_state, player._last_action) # implement new split 
-                        p2 = QLearner(hand._Q, player._last_state, player._last_action)
+                        p1 = QLearner(hand._last_state, hand._last_action)
+                        p2 = QLearner(hand._last_state, hand._last_action)
                         p1.set_initial_split_hand(hand.get_hand()[0])
                         p1.hit(deck)
-                        # print(p1)
-                        # state = self.get_state(p1, dealer)
-                        # p1.split_update(state, 0)
-                        hands.append(p1)
+                        state = self.get_state(p1, dealer)
+                        p1.update(state, 0)
 
                         p2.set_initial_split_hand(hand.get_hand()[1])
                         p2.hit(deck)
-                        # print(p2)
-                        # state = self.get_state(p2, dealer)
-                        # p2.split_update(state, 0)
-                        hands.append(p2)
+                        state = self.get_state(p2, dealer)
+                        p2.update(state, 0)
+                        if pair_of_aces(orig_hand):
+                            staying_hands.extend([p1,p2])
+                        else:
+                            hands.extend([p1,p2])
 
                         break
                     elif action == Constants.double: # needs modifications
                         hand.hit(deck)
-                        if self.is_bust(player):
-                            cum_reward-=1
+                        if self.is_bust(hand):
+                            cum_reward-=2
                             self.loss+=1
                         if not player._double:
                             action = Constants.hit
                         else:
                             player.double_update(state, 0)
                         break
+                    state = self.get_state(hand, dealer)
+                    player.update(state, 0)
                 idx+=1
             dealer_bust = False
             if len(staying_hands)!=0: #if there is a staying hand
@@ -157,14 +158,17 @@ class Game:
                 if dealer_bust or winner == Constants.player1:
                     self.win+=1
                     cum_reward+=1
+                    if hand.get_hand_value()==21: #split on aces or tens resulting in BJ
+                        cum_reward+=0.5
                 elif winner == Constants.player2:
                     self.loss+=1
                     cum_reward-=1
                 else:
                     self.tie+=1
-
-            player.update(self.get_final_state(
-                    player, dealer), cum_reward)
+            if split:
+                orig_player.split_update(self.get_state(orig_player, dealer), cum_reward)
+            orig_player.update(self.get_final_state(
+                    orig_player, dealer), cum_reward)
             self.reward+=cum_reward
             self.reward_history.append(self.reward)
             self.game_count += 1

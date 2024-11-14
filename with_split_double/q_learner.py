@@ -17,12 +17,13 @@ Attributes:
 
 
 class QLearner(Player):
-    def __init__(self, q_table = {}, last_state = None, last_action = None, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
+    _Q = {}
+    def __init__(self, last_state = None, last_action = None, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
         """
         Initializes Q-Learner with given parameters.
         """
         super().__init__()
-        self._Q = q_table  # Q-value table, state -> action-value pairs
+        # self._Q = q_table  # Q-value table, state -> action-value pairs
         self._last_state = last_state
         self._last_action = last_action
         self._learning_rate = learning_rate
@@ -65,15 +66,16 @@ class QLearner(Player):
         if self._double == False and Constants.double in self._action_list:
             self._action_list.remove(Constants.double)
         print(state, self._split, self._action_list)
-        if state in self._Q and np.random.uniform(0, 1) < self._epsilon:
+        if state in QLearner._Q and np.random.uniform(0, 1) < self._epsilon:
             # all actions have same reward value
-            if len(set(self._Q[state].values())) == 1:
+            if len(set(QLearner._Q[state].values())) == 1:
                 action = np.random.choice(self._action_list)
             else:
-                pos_actions = self._Q[state]
+                pos_actions = QLearner._Q[state].copy()
 
                 # remove split if not possible action
                 if not self._split and Constants.split in pos_actions:
+                    print("NOOOOO")
                     del pos_actions[Constants.split]
 
                 # remove double if not possible action
@@ -86,8 +88,8 @@ class QLearner(Player):
             # Choose a random action (exploration)
             action = np.random.choice(self._action_list)
             # Initialize state-action pair if not already present
-            if state not in self._Q:
-                self._Q[state] = {
+            if state not in QLearner._Q:
+                QLearner._Q[state] = {
                     Constants.hit: 0, Constants.stay: 0, Constants.split: 0, Constants.double: 0}
 
         # Store last action and state for Q-value update
@@ -108,9 +110,9 @@ class QLearner(Player):
     def get_reward(self, state):
         """Return the reward of the state"""
         # Check if new_state exists in the Q-table
-        if state in self._Q:
+        if state in QLearner._Q:
             # Calculate the reward (discounted max Q-value for the next state)
-            reward = max(self._Q[state].values())
+            reward = max(QLearner._Q[state].values())
         else:
             reward = 0
         return reward
@@ -118,41 +120,54 @@ class QLearner(Player):
     def update(self, new_state, reward):
         """Update the Q-value based on the received reward"""
         if self._learning:
-            old_value = self._Q[self._last_state][self._last_action]
+            old_value = QLearner._Q[self._last_state][self._last_action]
             future_reward = self._discount * self.get_reward(new_state)
 
             # Q-learning formula to update the Q-value
-            self._Q[self._last_state][self._last_action] = (1 - self._learning_rate) * old_value + \
+            QLearner._Q[self._last_state][self._last_action] = (1 - self._learning_rate) * old_value + \
                 self._learning_rate * (reward + future_reward)
 
     def split_update(self, state, reward):
         "Update the Q-value based on the received reward if the action was split"
         if self._learning:
-            # print(self._Q[state])
-            old_value = self._Q[state][Constants.split]
+            print(QLearner._Q[state])
+            old_value = QLearner._Q[state][Constants.split]
             future_reward = self._discount * reward
 
             # Q-learning formula to update the Q-value
-            self._Q[state][Constants.split] = (1 - self._learning_rate) * old_value + \
+            QLearner._Q[state][Constants.split] = (1 - self._learning_rate) * old_value + \
                 self._learning_rate * future_reward
             
     def double_update(self, state, reward):
         "Update the Q-value based on the received reward if the action was double"
         if self._learning:
-            old_value = self._Q[state][Constants.double]
+            old_value = QLearner._Q[state][Constants.double]
             future_reward = self._discount * (reward*2)
 
             # Q-learning formula to update the Q-value
-            self._Q[state][Constants.double] = (1 - self._learning_rate) * old_value + \
+            QLearner._Q[state][Constants.double] = (1 - self._learning_rate) * old_value + \
                 self._learning_rate * future_reward
 
     def get_optimal_strategy(self):
         """Returns a DataFrame of optimal strategies based on Q-values"""
-        df = pd.DataFrame(self._Q).transpose()
+        df = pd.DataFrame(QLearner._Q).transpose()
         df.reset_index(inplace=True)
-        df.columns = ['player', 'dealer', 'hit', 'stay', 'split', 'double']
-        df['optimal'] = df.apply(lambda x: Constants.hit if x[Constants.hit]
-                                 > x[Constants.stay] else Constants.stay, axis=1)
-        df = df.sort_values(by=['player', 'dealer'])
 
+        card_order = {
+            'Twos': 22, 'Threes': 23, 'Fours': 24, 'Fives': 25, 'Sixes': 26, 
+            'Sevens': 27, 'Eights': 28, 'Nines': 29, 'Tens': 30, 'Aces':31
+        }
+        df.columns = ['player', 'dealer', 'hit', 'stay', 'split', 'double']
+        def sort_key(value):
+            if str(value).isdigit():
+                return int(value)
+            return card_order.get(value, 0)
+        # Sort by 'player' and 'dealer' for organized output
+        df['player_sort'] = df['player'].apply(sort_key)
+        df = df.sort_values(by=['player_sort', 'dealer']).drop(columns='player_sort').reset_index(drop=True)
+        for row, col in df.iterrows():
+            if str(col['player']).isdigit():
+                df.at[row, 'optimal'] = col[['hit', 'stay', 'double']].idxmax()
+            else:
+                df.at[row, 'optimal'] = col[['hit', 'stay', 'split', 'double']].idxmax()        
         return df

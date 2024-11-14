@@ -26,5 +26,4 @@ class Deck:
         """
         card = random.choice(self._cards) 
         self._cards.remove(card)
-        print(len(self._cards))
         return card
