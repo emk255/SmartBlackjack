@@ -23,6 +23,34 @@ Attributes:
     reward (int): Tracks the cumulative reward. 
 """
 
+def perform_hit(hand, deck):
+    hand.hit(deck)
+    
+def perform_stay(hand, staying_hands):
+    staying_hands.append(hand)
+
+def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer):
+    p1 = QLearner(hand._last_state, hand._last_action)
+    p2 = QLearner(hand._last_state, hand._last_action)
+    p1.set_initial_split_hand(hand.get_hand()[0])
+    p1.hit(deck)
+    state = get_state(p1, dealer)
+    p1.update(state, 0)
+
+    p2.set_initial_split_hand(hand.get_hand()[1])
+    p2.hit(deck)
+    state = get_state(p2, dealer)
+    p2.update(state, 0)
+    if pair_of_aces(orig_hand):
+        staying_hands.extend([p1, p2])
+    else:
+        hands.extend([p1, p2])
+
+def perform_double(hand, deck): # needs updating so that hand is kept as doubled and reward is doubled
+    hand.hit(deck)
+
+def pair_of_aces(hand):
+    return hand[0].rank == "Ace" and hand[1].rank == "Ace"
 
 class Game:
     SPECIAL_DECK = {(2, 2): "Twos", (3, 3): "Threes", (4, 4): "Fours", (5, 5): "Fives",
@@ -45,6 +73,7 @@ class Game:
         self.reward_history = []
         self.reward = 0
 
+
     def run(self):
         """
         Runs the blackjack game for a set number of learning rounds.
@@ -61,8 +90,9 @@ class Game:
         # if split:
         # conquer splits, return winner and reward
         # merge rewards for original hand of (a,a)
-        def pair_of_aces(hand):
-            return hand[0].rank == "Ace" and hand[1].rank == "Ace"
+
+
+
         for i in range(self.num_learning_rounds):
             print(i, "====="*20)
             deck, player, dealer, winner = self.reset_round()
@@ -104,47 +134,38 @@ class Game:
                     action = player.get_action(state)
 
                     print(hand.can_split(), hand, action)
-                    if action == Constants.hit:
-                        hand.hit(deck)
+
+                    if action == Constants.hit: #hits
+                        perform_hit(hand, deck)
                         if self.is_bust(hand):
                             cum_reward -= 1
                             self.loss += 1
                             break
-                    elif action == Constants.stay:
-                        staying_hands.append(hand)
+
+                    elif action == Constants.stay: # stays
+                        perform_stay(hand, staying_hands)
                         break
-                    elif action == Constants.split:
+
+                    elif action == Constants.split: # splits 
                         split = True
                         self.game_count += 1
-                        p1 = QLearner(hand._last_state, hand._last_action)
-                        p2 = QLearner(hand._last_state, hand._last_action)
-                        p1.set_initial_split_hand(hand.get_hand()[0])
-                        p1.hit(deck)
-                        state = self.get_state(p1, dealer)
-                        p1.update(state, 0)
 
-                        p2.set_initial_split_hand(hand.get_hand()[1])
-                        p2.hit(deck)
-                        state = self.get_state(p2, dealer)
-                        p2.update(state, 0)
-                        if pair_of_aces(orig_hand):
-                            staying_hands.extend([p1, p2])
-
-                        else:
-                            hands.extend([p1, p2])
-
+                        perform_split(hand, staying_hands, hands, deck, self.get_state, orig_hand, dealer)
                         break
-                    elif action == Constants.double:  # needs modifications
-                        hand.hit(deck)
+
+                    elif action == Constants.double:  # doubles needs modifications
                         doubled = True
+
+                        perform_double(hand, deck)
                         # Need a way to track the reward and double it for double
                         if self.is_bust(hand):
                             cum_reward -= 2
                             self.loss += 1
                             break
-                        staying_hands.append(hand)
+                        staying_hands.append(hand) # perhaps add hand to an array <doubled_hands> instead
                     state = self.get_state(hand, dealer)
                     player.update(state, 0)
+
                 idx += 1
             dealer_bust = False
             if len(staying_hands) != 0:  # if there is a staying hand
