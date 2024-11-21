@@ -25,9 +25,11 @@ Attributes:
 
 def perform_hit(hand, deck):
     hand.hit(deck)
+    hand._can_double = False
     
 def perform_stay(hand, staying_hands):
     staying_hands.append(hand)
+    hand._can_double = False
 
 def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer):
     p1 = QLearner(hand._last_state, hand._last_action)
@@ -48,6 +50,8 @@ def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer
 
 def perform_double(hand, deck): # needs updating so that hand is kept as doubled and reward is doubled
     hand.hit(deck)
+    hand._can_double = False
+    hand._has_doubled = True
 
 def pair_of_aces(hand):
     return hand[0].rank == "Ace" and hand[1].rank == "Ace"
@@ -94,7 +98,7 @@ class Game:
 
 
         for i in range(self.num_learning_rounds):
-            print(i, "====="*20)
+            # print(i, "====="*20)
             deck, player, dealer, winner = self.reset_round()
             orig_player = player
             orig_hand = player.get_hand()
@@ -120,7 +124,6 @@ class Game:
             staying_hands = []
             hands = [player]
             split = False
-            doubled = False
             cum_reward = 0
             idx = 0
             while idx < len(hands):
@@ -133,7 +136,7 @@ class Game:
 
                     action = player.get_action(state)
 
-                    print(hand.can_split(), hand, action)
+                    # print(hand.can_split(), hand, action)
 
                     if action == Constants.hit: #hits
                         perform_hit(hand, deck)
@@ -154,8 +157,6 @@ class Game:
                         break
 
                     elif action == Constants.double:  # doubles needs modifications
-                        doubled = True
-
                         perform_double(hand, deck)
                         # Need a way to track the reward and double it for double
                         if self.is_bust(hand):
@@ -178,16 +179,16 @@ class Game:
             for hand in staying_hands:
                 winner = self.determine_winner(hand, dealer)
                 if dealer_bust or winner == Constants.player1:
-                    if doubled:
+                    if hand._has_doubled:
                         cum_reward += 2
                     else:
                         cum_reward += 1
                     self.win += 1
-                    if hand.get_hand_value() == 21:  # split on aces or tens resulting in BJ
-                        cum_reward += 0.5
+                    # if hand.get_hand_value() == 21:  # unnatural blackjack after split pays 1:1
+                    #     cum_reward += 0.5
                 elif winner == Constants.player2:
                     self.loss += 1
-                    if doubled:
+                    if hand._has_doubled:
                         cum_reward -= 2
                     else:
                         cum_reward -= 1

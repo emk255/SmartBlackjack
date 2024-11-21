@@ -32,7 +32,8 @@ class QLearner(Player):
         self._epsilon = epsilon
         self._learning = True  # Set this to False after learning rounds
         self._split = False
-        self._double = True
+        self._can_double = True
+        self._has_doubled = False
         self._action_list = [Constants.hit, Constants.stay, Constants.double]
 
     def can_split(self):
@@ -65,9 +66,9 @@ class QLearner(Player):
             self._action_list.append(Constants.split)
 
         # should be set to false in game.py if it's no longer the first move
-        if self._double == False and Constants.double in self._action_list:
+        if self._can_double == False and Constants.double in self._action_list:
             self._action_list.remove(Constants.double)
-        print(state, self._split, self._action_list)
+        #print(state, self._split, self._action_list)
 
         if state in QLearner._Q and np.random.uniform(0, 1) < self._epsilon:
             # all actions have same reward value
@@ -78,7 +79,7 @@ class QLearner(Player):
 
                 # remove split if not possible action
                 if not self._split and Constants.split in pos_actions:
-                    print("NOOOOO")
+                    #print("NOOOOO")
                     del pos_actions[Constants.split]
 
                 # remove double if not possible action
@@ -131,7 +132,7 @@ class QLearner(Player):
     def split_update(self, state, reward):
         "Update the Q-value based on the received reward if the action was split"
         if self._learning:
-            print(QLearner._Q[state])
+            #print(QLearner._Q[state])
             old_value = QLearner._Q[state][Constants.split]
             future_reward = self._discount * reward
 
