@@ -50,7 +50,7 @@ def test_perform_split():
         hand = QLearner()
         hand._hand.append(Card()) 
         hand._hand.append(Card())
-        
+        staying_hands = []
         hands = []
         deck = Deck()
         game = Game(1)
@@ -61,22 +61,22 @@ def test_perform_split():
         dealer.hit(deck)
         hand._last_state = (4, 4)
 
-        perform_split(hand, hands, deck, get_state, good_orig, dealer)
+        perform_split(hand, staying_hands, hands, deck, get_state, good_orig, dealer)
 
         #check both hands added to hands
-        assert len(hands) == 2
+        assert len(staying_hands) == 2
 
         #check both hands contain split original hand
-        assert(hands[0]._hand[0].get_value() == 1)
-        assert(hands[1]._hand[0].get_value() == 1)
+        assert(staying_hands[0]._hand[0].get_value() == 1)
+        assert(staying_hands[1]._hand[0].get_value() == 1)
         
         # check both hands have been hit
-        assert(len(hands[1].get_hand())) == 2
-        assert(len(hands[0].get_hand())) == 2
+        assert(len(staying_hands[1].get_hand())) == 2
+        assert(len(staying_hands[0].get_hand())) == 2
 
         #check both hands can double after splitting
-        assert hands[0]._can_double
-        assert hands[1]._can_double
+        assert staying_hands[0]._can_double
+        assert staying_hands[1]._can_double
 
         #assert error occurs when hand is not a pair
 

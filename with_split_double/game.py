@@ -31,7 +31,7 @@ def perform_stay(hand, staying_hands):
     staying_hands.append(hand)
     hand._can_double = False
 
-def perform_split(hand, hands, deck, get_state, orig_hand, dealer):
+def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer):
     is_pair = (orig_hand[0].get_value() == orig_hand[1].get_value())
     assert is_pair or pair_of_aces(orig_hand)
     assert len(orig_hand) == 2
@@ -47,10 +47,10 @@ def perform_split(hand, hands, deck, get_state, orig_hand, dealer):
     p2.hit(deck)
     state = get_state(p2, dealer)
     p2.update(state, 0)
-    # if pair_of_aces(orig_hand): not sure if this is necessary
-    #     staying_hands.extend([p1, p2])
-    # else:
-    hands.extend([p1, p2])
+    if pair_of_aces(orig_hand): 
+        staying_hands.extend([p1, p2])
+    else:
+        hands.extend([p1, p2])
 
 def perform_double(hand, deck): # needs updating so that hand is kept as doubled and reward is doubled
     hand.hit(deck)
@@ -157,7 +157,7 @@ class Game:
                         split = True
                         self.game_count += 1
 
-                        perform_split(hand, hands, deck, self.get_state, orig_hand, dealer)
+                        perform_split(hand, staying_hands, hands, deck, self.get_state, orig_hand, dealer)
                         break
 
                     elif action == Constants.double:  # doubles needs modifications
@@ -178,7 +178,7 @@ class Game:
                 # dealer's turn
                 
                 while dealer.get_hand_value() <= 17:
-                    if dealer.get_hand_value() == 17 and dealer.get_ace_count() > 0:
+                    if dealer.get_hand_value() == 17 and dealer._ace_count > 0:
                         dealer.hit(deck)
                     else:
                         dealer.hit(deck)
