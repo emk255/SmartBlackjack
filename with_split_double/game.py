@@ -32,6 +32,10 @@ def perform_stay(hand, staying_hands):
     hand._can_double = False
 
 def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer):
+    is_pair = (orig_hand[0].get_value() == orig_hand[1].get_value())
+    assert is_pair or pair_of_aces(orig_hand)
+    assert len(orig_hand) == 2
+    
     p1 = QLearner(hand._last_state, hand._last_action)
     p2 = QLearner(hand._last_state, hand._last_action)
     p1.set_initial_split_hand(hand.get_hand()[0])
@@ -43,10 +47,10 @@ def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer
     p2.hit(deck)
     state = get_state(p2, dealer)
     p2.update(state, 0)
-    if pair_of_aces(orig_hand):
-        staying_hands.extend([p1, p2])
-    else:
-        hands.extend([p1, p2])
+    # if pair_of_aces(orig_hand): not sure if this is necessary
+    #     staying_hands.extend([p1, p2])
+    # else:
+    hands.extend([p1, p2])
 
 def perform_double(hand, deck): # needs updating so that hand is kept as doubled and reward is doubled
     hand.hit(deck)
@@ -163,7 +167,8 @@ class Game:
                             cum_reward -= 2
                             self.loss += 1
                             break
-                        staying_hands.append(hand) # perhaps add hand to an array <doubled_hands> instead
+                            
+                        staying_hands.append(hand) # must stay after doubled
                     state = self.get_state(hand, dealer)
                     player.update(state, 0)
 

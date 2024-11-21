@@ -60,3 +60,11 @@ class Player:
         self._hand = []
         self._total_hand_val = 0
         self._ace_count = 0
+        self._has_doubled = False
+        self._can_double = True
+
+    def show_hand(self):
+        hand = []
+        for card in self._hand:
+            hand.append(card.get_rank())
+        return hand
