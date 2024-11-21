@@ -176,11 +176,15 @@ class Game:
             dealer_bust = False
             if len(staying_hands) != 0:  # if there is a staying hand
                 # dealer's turn
-                while dealer.get_hand_value() < 17:
-                    dealer.hit(deck)
-                    if self.is_bust(dealer):
-                        dealer_bust = True
-                        break
+                
+                while dealer.get_hand_value() <= 17:
+                    if dealer.get_hand_value() == 17 and dealer.get_ace_count() > 0:
+                        dealer.hit(deck)
+                    else:
+                        dealer.hit(deck)
+                        if self.is_bust(dealer):
+                            dealer_bust = True
+                            break
             for hand in staying_hands:
                 winner = self.determine_winner(hand, dealer)
                 if dealer_bust or winner == Constants.player1:
