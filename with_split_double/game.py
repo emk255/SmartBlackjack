@@ -31,7 +31,7 @@ def perform_stay(hand, staying_hands):
     staying_hands.append(hand)
     hand._can_double = False
 
-def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer):
+def perform_split(hand, hands, deck, get_state, orig_hand, dealer):
     is_pair = (orig_hand[0].get_value() == orig_hand[1].get_value())
     assert is_pair or pair_of_aces(orig_hand)
     assert len(orig_hand) == 2
@@ -157,7 +157,7 @@ class Game:
                         split = True
                         self.game_count += 1
 
-                        perform_split(hand, staying_hands, hands, deck, self.get_state, orig_hand, dealer)
+                        perform_split(hand, hands, deck, self.get_state, orig_hand, dealer)
                         break
 
                     elif action == Constants.double:  # doubles needs modifications
