@@ -8,7 +8,7 @@ def main():
     """
     num_learning_rounds = 50000
     game = Game(num_learning_rounds, QLearner())  # Q learner
-    number_of_test_rounds = 25
+    number_of_test_rounds = 50
     for k in range(0, number_of_test_rounds):
         game.run()
 

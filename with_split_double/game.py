@@ -61,9 +61,13 @@ def pair_of_aces(hand):
     return hand[0].rank == "Ace" and hand[1].rank == "Ace"
 
 class Game:
-    SPECIAL_DECK = {(2, 2): "Twos", (3, 3): "Threes", (4, 4): "Fours", (5, 5): "Fives",
-                    (6, 6): "Sixes", (7, 7): "Sevens", (8, 8): "Eights", (9, 9): "Nines",
-                    (10, 10): "Tens", (11, 1): "Aces"}  # (1,11) not possible with ace impl
+    SPECIAL_DECK = {(2, 2): "2,2", (3, 3): "3,3", (4, 4): "4,4", (5, 5): "5,5",
+                    (6, 6): "6,6", (7, 7): "7,7", (8, 8): "8,8", (9, 9): "9,9",
+                    (10, 10): "10,10", (11, 1): "A,A"}  # (1,11) not possible with ace impl
+
+    for i in range(2, 10): # Add Aces table 
+        SPECIAL_DECK[(i, 11)] = f"A,{i}"
+        SPECIAL_DECK[(11, i)] = f"A,{i}"
 
     def __init__(self, num_learning_rounds, learner=None, report_every=100):
         """
@@ -81,6 +85,8 @@ class Game:
         self.reward_history = []
         self.reward = 0
 
+    def get_reward(self):
+        return self.reward
 
     def run(self):
         """
@@ -215,7 +221,7 @@ class Game:
             self.report()
 
         # End of learning
-        print("Learning finished!")
+        # print("Learning finished!")
         self.learner._learning = False
         # self.win = 0
         # self.loss = 0

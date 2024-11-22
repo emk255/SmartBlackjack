@@ -19,7 +19,7 @@ Attributes:
 class QLearner(Player):
     _Q = {}
 
-    def __init__(self, last_state=None, last_action=None, learning_rate=0.7, discount_factor=0.9, epsilon=0.9):
+    def __init__(self, last_state=None, last_action=None, learning_rate=0.01, discount_factor=0.99, epsilon=0.99):
         """
         Initializes Q-Learner with given parameters.
         """
@@ -124,14 +124,16 @@ class QLearner(Player):
 
     def update(self, new_state, reward):
         """Update the Q-value based on the received reward"""
-        if self._learning:
-            old_value = QLearner._Q[self._last_state][self._last_action]
-            future_reward = self._discount * self.get_reward(new_state)
+        try:
+            if self._learning:
+                old_value = QLearner._Q[self._last_state][self._last_action]
+                future_reward = self._discount * self.get_reward(new_state)
 
-            # Q-learning formula to update the Q-value
-            QLearner._Q[self._last_state][self._last_action] = (1 - self._learning_rate) * old_value + \
-                self._learning_rate * (reward + future_reward)
-
+                # Q-learning formula to update the Q-value
+                QLearner._Q[self._last_state][self._last_action] = (1 - self._learning_rate) * old_value + \
+                    self._learning_rate * (reward + future_reward)
+        except KeyError as e: 
+            print(self._last_state, self._last_action)
     def split_update(self, state, reward):
         "Update the Q-value based on the received reward if the action was split"
         if self._learning:
@@ -172,8 +174,10 @@ class QLearner(Player):
         df['player_sort'] = df['player'].apply(sort_key)
         df = df.sort_values(by=['player_sort', 'dealer']).drop(
             columns='player_sort').reset_index(drop=True)
+        def is_soft(value):
+            return "," in value and value.split(",")[0] == "A" and value.split(",")[1].isdigit()
         for row, col in df.iterrows():
-            if str(col['player']).isdigit():
+            if str(col['player']).isdigit() or is_soft(str(col['player'])):
                 df.at[row, 'optimal'] = col[['hit', 'stay', 'double']].idxmax()
             else:
                 df.at[row, 'optimal'] = col[[
