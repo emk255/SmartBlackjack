@@ -19,7 +19,7 @@ Attributes:
 class QLearner(Player):
     _Q = {}
 
-    def __init__(self, last_state=None, last_action=None, learning_rate=0.01, discount_factor=0.99, epsilon=0.99):
+    def __init__(self, last_state=None, last_action=None, learning_rate=0.005, discount_factor=0.9, epsilon=0.95):
         """
         Initializes Q-Learner with given parameters.
         """
