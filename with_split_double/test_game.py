@@ -86,6 +86,7 @@ def test_fail_perform_split():
     hand._hand.append(Card())
     
     hands = []
+    staying_hands = []
     deck = Deck()
     game = Game(1)
     get_state = game.get_state
@@ -96,7 +97,7 @@ def test_fail_perform_split():
     hand._last_state = (4, 4)
 
     with pytest.raises(AssertionError):
-        perform_split(hand, hands, deck, get_state, bad_orig, dealer)
+        perform_split(hand, staying_hands, hands, deck, get_state, bad_orig, dealer)
 
 def test_perform_double():
     hand = QLearner()
@@ -118,7 +119,7 @@ def test_get_state():
 
     # check for pairs
     state = game.get_state(hand, dealer)
-    assert state == ("Twos", 1)
+    assert state == ('2,2', 1)
     
     # check for non-pair
     hand._hand = [Card(2, "2", "Spades"), Card(3, "3", "Spades")]

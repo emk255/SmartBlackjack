@@ -69,7 +69,7 @@ def test_dealer_get_action_hit():
     
     dealer.hit(deck)
     dealer.hit(deck)
-    dealer._total_hand_val = 16  # Simulate a hand value less than 17
+    dealer._total_hand_val = 16  
 
     assert dealer.get_action() == Constants.hit
 
@@ -79,7 +79,7 @@ def test_dealer_get_action_stay():
     
     dealer.hit(deck)
     dealer.hit(deck)
-    dealer._total_hand_val = 17  # Simulate a hand value of 17 or more
+    dealer._total_hand_val = 17  
 
     assert dealer.get_action() == Constants.stay
 
