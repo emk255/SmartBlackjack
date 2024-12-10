@@ -1,9 +1,12 @@
 from constants import Constants
 from player import Player
+from card import Card
 import numpy as np
 import pandas as pd
 """
-A reinforcement learning agent based on Q-learning. It extends the Player class and learns how to play the game of Blackjack optimally by updating its Q-values after a set number of rounds. Uses the epsilon-greedy strategy.
+A reinforcement learning agent based on Q-learning. It extends the Player class 
+and learns how to play the game of Blackjack optimally by updating its Q-values 
+after a set number of rounds. Uses the epsilon-greedy strategy.
 
 Attributes:
     _Q (dict): Q-value table that maps states (dealer hand value, player hand value) to action (hit/stay).
@@ -13,18 +16,21 @@ Attributes:
     _discount (float): The discount factor of algorithm to control significance of rewards. Defaults to 0.9.
     _epsilon (float): The epsilon value for epsilon-greedy strategy to control exploration rate. Defaults to 0.9.
     _learning (bool): Indicates if learner is in learning phase.
+    _split (bool): Indicates if the learner can split
+    _can_double (bool): Indicates if the learner can double
+    _has_doubled (bool): Indicates if the learner chose to double
+    _action_list (list): Represents list of valid actions
 """
 
 
 class QLearner(Player):
-    _Q = {}
+    _Q = {}  # Q-value table, state -> action-value pairs
 
     def __init__(self, last_state=None, last_action=None, learning_rate=0.005, discount_factor=0.9, epsilon=0.95):
         """
         Initializes Q-Learner with given parameters.
         """
         super().__init__()
-        # self._Q = q_table  # Q-value table, state -> action-value pairs
         self._last_state = last_state
         self._last_action = last_action
         self._learning_rate = learning_rate
@@ -52,7 +58,7 @@ class QLearner(Player):
         """Disables the split option"""
         self._split = False
 
-    def set_initial_split_hand(self, card):
+    def set_initial_split_hand(self, card: Card):
         """Initializes a new hand after splitting with one card"""
         self._hand = [card]
         # split aces are always 11
@@ -68,10 +74,8 @@ class QLearner(Player):
         if self._can_double == True and Constants.double not in self._action_list:
             self._action_list.append(Constants.double)
         # should be set to false in game.py if it's no longer the first move
-        # if self._can_double == False and Constants.double in self._action_list:
-        #     self._action_list.remove(Constants.double)
-
-        #print(state, self._split, self._action_list)
+        if self._can_double == False and Constants.double in self._action_list:
+            self._action_list.remove(Constants.double)
 
         if state in QLearner._Q and np.random.uniform(0, 1) < self._epsilon:
             # all actions have same reward value
@@ -82,7 +86,6 @@ class QLearner(Player):
 
                 # remove split if not possible action
                 if not self._split and Constants.split in pos_actions:
-                    #print("NOOOOO")
                     del pos_actions[Constants.split]
 
                 # remove double if not possible action
@@ -96,7 +99,6 @@ class QLearner(Player):
             # Choose a random action (exploration)
             action = np.random.choice(self._action_list)
             # Initialize state-action pair if not already present
-            
             if state not in QLearner._Q:
                 QLearner._Q[state] = {
                     Constants.hit: 0, Constants.stay: 0, Constants.split: 0, Constants.double: 0}
@@ -132,12 +134,13 @@ class QLearner(Player):
                 # Q-learning formula to update the Q-value
                 QLearner._Q[self._last_state][self._last_action] = (1 - self._learning_rate) * old_value + \
                     self._learning_rate * (reward + future_reward)
-        except KeyError as e: 
+        except KeyError as e:
             print(self._last_state, self._last_action)
+
     def split_update(self, state, reward):
         "Update the Q-value based on the received reward if the action was split"
         if self._learning:
-            #print(QLearner._Q[state])
+            # print(QLearner._Q[state])
             old_value = QLearner._Q[state][Constants.split]
             future_reward = self._discount * reward
 
@@ -174,6 +177,7 @@ class QLearner(Player):
         df['player_sort'] = df['player'].apply(sort_key)
         df = df.sort_values(by=['player_sort', 'dealer']).drop(
             columns='player_sort').reset_index(drop=True)
+
         def is_soft(value):
             return "," in value and value.split(",")[0] == "A" and value.split(",")[1].isdigit()
         for row, col in df.iterrows():

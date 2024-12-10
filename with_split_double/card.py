@@ -6,10 +6,13 @@ Attributes:
   rank (str): Type of Card. 
   suit (str): Suit of Card.
 """
+
+
 class Card():
     """
     Implement a basic playing card
     """
+
     def __init__(self, value=1, rank="Ace", suit="Spades"):
         """
         Initializes a new card given a value, rank, and suit.
@@ -26,7 +29,9 @@ class Card():
 
     def get_rank(self):
         return self.rank
+
     def get_value(self):
         return self.value
+
     def set_value(self, value):
         self.value = value

@@ -1,0 +1,7 @@
+{
+  "python.testing.pytestArgs": [
+    "with_split_double"
+  ],
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestEnabled": true
+}

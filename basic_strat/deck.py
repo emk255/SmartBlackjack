@@ -1,11 +1,15 @@
 import random
 """
-Represents a standard deck of playing cards in blackjack. Has attributes and methods that allows for storing values of cards as well as drawing cards at random without replacement. 
+Represents a standard deck of playing cards in blackjack. Has attributes and 
+methods that allows for storing values of cards as well as drawing cards at random 
+without replacement. 
 
 Attributes:
   _card_def (dict): A dictionary that maps card identifiers to respective values.
   _cards (list): A list containing all playing cards in blackjack. 
 """
+
+
 class Deck:
     def __init__(self):
         """

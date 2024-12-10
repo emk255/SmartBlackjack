@@ -23,19 +23,23 @@ Attributes:
     reward (int): Tracks the cumulative reward. 
 """
 
-def perform_hit(hand, deck):
+
+def perform_hit(hand: QLearner, deck: Deck):
     hand.hit(deck)
     hand._can_double = False
-    
-def perform_stay(hand, staying_hands):
+
+
+def perform_stay(hand: QLearner, staying_hands: list):
     staying_hands.append(hand)
     hand._can_double = False
 
-def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer):
+
+def perform_split(hand: QLearner, staying_hands: list, hands: list, deck: Deck,
+                  get_state, orig_hand, dealer: Dealer):
     is_pair = (orig_hand[0].get_value() == orig_hand[1].get_value())
     assert is_pair or pair_of_aces(orig_hand)
     assert len(orig_hand) == 2
-    
+
     p1 = QLearner(hand._last_state, hand._last_action)
     p2 = QLearner(hand._last_state, hand._last_action)
     p1.set_initial_split_hand(hand.get_hand()[0])
@@ -47,25 +51,29 @@ def perform_split(hand, staying_hands, hands, deck, get_state, orig_hand, dealer
     p2.hit(deck)
     state = get_state(p2, dealer)
     p2.update(state, 0)
-    if pair_of_aces(orig_hand): 
+    if pair_of_aces(orig_hand):
         staying_hands.extend([p1, p2])
     else:
         hands.extend([p1, p2])
 
-def perform_double(hand, deck): # needs updating so that hand is kept as doubled and reward is doubled
+
+# needs updating so that hand is kept as doubled and reward is doubled
+def perform_double(hand: QLearner, deck: Deck):
     hand.hit(deck)
     hand._can_double = False
     hand._has_doubled = True
 
+
 def pair_of_aces(hand):
     return hand[0].rank == "Ace" and hand[1].rank == "Ace"
+
 
 class Game:
     SPECIAL_DECK = {(2, 2): "2,2", (3, 3): "3,3", (4, 4): "4,4", (5, 5): "5,5",
                     (6, 6): "6,6", (7, 7): "7,7", (8, 8): "8,8", (9, 9): "9,9",
                     (10, 10): "10,10", (11, 1): "A,A"}  # (1,11) not possible with ace impl
 
-    for i in range(2, 10): # Add Aces table 
+    for i in range(2, 10):  # Add Aces table
         SPECIAL_DECK[(i, 11)] = f"A,{i}"
         SPECIAL_DECK[(11, i)] = f"A,{i}"
 
@@ -97,21 +105,11 @@ class Game:
         tracked after each round.
         """
 
-        # each split hand is playing a different dealer end state in
-        # play_split_hands, finalize_game finishes two different games
-        # logically won't add rewards for splits, how do we solve this
-        # treat (a,a) hand as a special type of hand
-        # if split:
-        # conquer splits, return winner and reward
-        # merge rewards for original hand of (a,a)
-
-
-
-        for i in range(self.num_learning_rounds):
-            # print(i, "====="*20)
+        for _ in range(self.num_learning_rounds):
             deck, player, dealer, winner = self.reset_round()
             orig_player = player
             orig_hand = player.get_hand()
+
             # handle blackjack
             if player.get_hand_value() == 21 and dealer.get_hand_value() != 21:
                 self.win += 1
@@ -146,43 +144,41 @@ class Game:
 
                     action = player.get_action(state)
 
-                    # print(hand.can_split(), hand, action)
-
-                    if action == Constants.hit: #hits
+                    if action == Constants.hit:  # hits
                         perform_hit(hand, deck)
                         if self.is_bust(hand):
                             cum_reward -= 1
                             self.loss += 1
                             break
 
-                    elif action == Constants.stay: # stays
+                    elif action == Constants.stay:  # stays
                         perform_stay(hand, staying_hands)
                         break
 
-                    elif action == Constants.split: # splits 
+                    elif action == Constants.split:  # splits
                         split = True
                         self.game_count += 1
 
-                        perform_split(hand, staying_hands, hands, deck, self.get_state, orig_hand, dealer)
+                        perform_split(hand, staying_hands, hands,
+                                      deck, self.get_state, orig_hand, dealer)
                         break
 
-                    elif action == Constants.double:  # doubles needs modifications
+                    elif action == Constants.double:
                         perform_double(hand, deck)
-                        # Need a way to track the reward and double it for double
                         if self.is_bust(hand):
                             cum_reward -= 2
                             self.loss += 1
                             break
-                            
-                        staying_hands.append(hand) # must stay after doubled
+
+                        staying_hands.append(hand)  # must stay after doubled
                     state = self.get_state(hand, dealer)
                     player.update(state, 0)
 
                 idx += 1
             dealer_bust = False
+
             if len(staying_hands) != 0:  # if there is a staying hand
                 # dealer's turn
-                
                 while dealer.get_hand_value() <= 17:
                     if dealer.get_hand_value() == 17 and dealer._ace_count > 0:
                         dealer.hit(deck)
@@ -191,6 +187,7 @@ class Game:
                         if self.is_bust(dealer):
                             dealer_bust = True
                             break
+            # Play staying hands against same dealer
             for hand in staying_hands:
                 winner = self.determine_winner(hand, dealer)
                 if dealer_bust or winner == Constants.player1:
@@ -199,8 +196,7 @@ class Game:
                     else:
                         cum_reward += 1
                     self.win += 1
-                    # if hand.get_hand_value() == 21:  # unnatural blackjack after split pays 1:1
-                    #     cum_reward += 0.5
+
                 elif winner == Constants.player2:
                     self.loss += 1
                     if hand._has_doubled:
@@ -210,6 +206,7 @@ class Game:
                 else:
                     self.tie += 1
             if split:
+                # Update original hand with cumulative reward
                 orig_player.split_update(self.get_state(
                     orig_player, dealer), cum_reward)
             orig_player.update(self.get_final_state(
@@ -221,13 +218,8 @@ class Game:
             self.report()
 
         # End of learning
-        # print("Learning finished!")
+        print("Learning finished!")
         self.learner._learning = False
-        # self.win = 0
-        # self.loss = 0
-
-        # # Plot the win rate history after the game ends
-        # self.plot_win_rate()
 
     def update_win_rate(self):
         """
@@ -237,7 +229,6 @@ class Game:
         if total_games > 0:
             win_rate = self.win / total_games
             self.win_rate_history.append(win_rate)
-            # print(win_rate, total_games, self.win)
 
     def report(self):
         """
@@ -254,7 +245,7 @@ class Game:
         """
         Return a tuple representing the state: player's hand value and dealer's showing value
         """
-        # update hand values as "A","B",... when (4,4)
+        # update hand values from special deck when same value card is presented
         hand = (player.get_hand()[0].value, player.get_hand()[1].value)
         if hand in Game.SPECIAL_DECK:
             return (Game.SPECIAL_DECK[hand], dealer.get_original_showing_value())

@@ -23,6 +23,7 @@ Attributes:
     reward (int): Tracks the cumulative reward. 
 """
 
+
 class Game:
     def __init__(self, num_learning_rounds, learner=None, report_every=100):
         """
@@ -52,7 +53,7 @@ class Game:
             deck, player, dealer, winner = self.reset_round()
             state = self.get_state(player, dealer)
 
-            # blackjack
+            # Test for blackjack first
             blackjack = False
             if player.get_hand_value() == 21:
                 blackjack = True
@@ -60,6 +61,7 @@ class Game:
                     winner = Constants.player1
 
             while not winner and not blackjack:
+                # Run player actions
                 player_action = player.get_action(state)
                 if player_action == Constants.hit:
                     player.hit(deck)
@@ -93,14 +95,13 @@ class Game:
                 reward = 1.5 if blackjack else 1
                 player.update(self.get_final_state(
                     player, dealer), reward)  # Win 3:2 reward
-                
 
             elif winner == Constants.player2:
                 self.loss += 1
                 player.update(self.get_final_state(
                     player, dealer), -1)  # Loss penalty
                 reward = -1
-                
+
             else:
                 self.tie += 1
                 player.update(self.get_final_state(
@@ -117,11 +118,6 @@ class Game:
         # End of learning
         print("Learning finished!")
         self.learner._learning = False
-        # self.win = 0
-        # self.loss = 0
-
-        # # Plot the win rate history after the game ends
-        # self.plot_win_rate()
 
     def update_win_rate(self):
         """
@@ -131,7 +127,6 @@ class Game:
         if total_games > 0:
             win_rate = self.win / total_games
             self.win_rate_history.append(win_rate)
-            # print(win_rate, total_games, self.win)
 
     def report(self):
         """
@@ -144,21 +139,17 @@ class Game:
             win_rate = self.win / (self.win + self.loss)
             print(f"Game {self.game_count}: Current win rate = {win_rate}")
 
-    def get_state(self, player, dealer):
+    def get_state(self, player: QLearner, dealer: Dealer):
         """
         Return a tuple representing the state: player's hand value and dealer's showing value
         """
         return (player.get_hand_value(), dealer.get_original_showing_value())
 
-    # def get_starting_state(self, player, dealer):
-    #     """Initial state is the player's hand value and the dealer's visible card"""
-    #     return (player.get_hand_value(), dealer.get_showing_value())
-
-    def get_final_state(self, player, dealer):
+    def get_final_state(self, player: QLearner, dealer: Dealer):
         """Final state is the hand values of both players"""
         return (player.get_hand_value(), dealer.get_hand_value())
 
-    def determine_winner(self, player, dealer):
+    def determine_winner(self, player: QLearner, dealer: Dealer):
         """Determine the winner based on hand values"""
         player_value = player.get_hand_value()
         dealer_value = dealer.get_hand_value()
@@ -170,7 +161,7 @@ class Game:
         else:
             return None
 
-    def is_bust(self, player):
+    def is_bust(self, player: QLearner):
         """Check if a player has gone bust (hand value > 21)"""
         return player.get_hand_value() > 21
 

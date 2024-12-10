@@ -2,6 +2,7 @@ from game import Game
 from q_learner import QLearner
 import itertools
 
+
 def main():
     """
     Tests for the optimal parameters for Q-Learner using grid search method.
@@ -16,10 +17,10 @@ def main():
     for learning_rate, discount_factor, epsilon in itertools.product(learning_rates, discount_factors, epislon_values):
 
         game = Game(
-            num_learning_rounds, 
+            num_learning_rounds,
             QLearner(
-                learning_rate=learning_rate, 
-                discount_factor=discount_factor, 
+                learning_rate=learning_rate,
+                discount_factor=discount_factor,
                 epsilon=epsilon
             )
         )
@@ -28,13 +29,16 @@ def main():
             game.run()
         final_profit = game.get_reward()
         win_rate = game.win / (game.win + game.loss)
-        if  final_profit > best_val:
+        if final_profit > best_val:
             best_params = (learning_rate, discount_factor, epsilon)
             best_val = final_profit
             best_win_rate = win_rate
-        print(f"Learning Rate: {learning_rate}, Discount Factor: {discount_factor}, Epsilon: {epsilon}, Win Rate: {win_rate}, Profit: {final_profit}")
-    print(f"Best Parameters: Learning Rate: {best_params[0]}, Discount Factor: {best_params[1]}, Epsilon: {best_params[2]}")
+        print(
+            f"Learning Rate: {learning_rate}, Discount Factor: {discount_factor}, Epsilon: {epsilon}, Win Rate: {win_rate}, Profit: {final_profit}")
+    print(
+        f"Best Parameters: Learning Rate: {best_params[0]}, Discount Factor: {best_params[1]}, Epsilon: {best_params[2]}")
     print(f"Best Win Rate: {best_win_rate}")
+
 
 if __name__ == "__main__":
     main()

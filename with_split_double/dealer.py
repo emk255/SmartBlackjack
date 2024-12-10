@@ -8,6 +8,8 @@ other players on the table in that they must hit when their value is less than 1
 The Dealer also shows the first card initially.
 
 """
+
+
 class Dealer(Player):
     def __init__(self):
         """
@@ -20,10 +22,10 @@ class Dealer(Player):
         Returns: the value of dealer's first card that is visible to players.
         """
         return self._hand[0].value
-    
+
     def get_action(self):
         """
-        Determine's dealer's action based on the total hand value. 
+        Returns: dealer's action based on the total hand value. 
         If the total hand value is less than 17, the dealer must hit, else
         the dealer stays.
         """

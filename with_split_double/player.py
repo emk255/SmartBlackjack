@@ -10,6 +10,7 @@ from deck import Deck
 from card import Card
 from typing import List
 
+
 class Player:
     def __init__(self):
         """
@@ -22,7 +23,7 @@ class Player:
     def __str__(self):
         hand_str = ', '.join(str(card) for card in self._hand)
         return f"Hand: {hand_str} | Total Value: {self._total_hand_val}"
-    
+
     def get_hand(self):
         """
         Returns: The list of a player's current hand.
@@ -46,9 +47,9 @@ class Player:
         card = deck.draw()
         if card.get_rank() == "Ace":
             self._ace_count += 1
-            if self._total_hand_val > 10: 
+            if self._total_hand_val > 10:
                 card.set_value(1)
-            else: 
+            else:
                 card.set_value(11)
         self._total_hand_val += card.get_value()
         self._hand.append(card)
