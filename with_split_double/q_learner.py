@@ -26,7 +26,7 @@ Attributes:
 class QLearner(Player):
     _Q = {}  # Q-value table, state -> action-value pairs
 
-    def __init__(self, last_state=None, last_action=None, learning_rate=0.005, discount_factor=0.9, epsilon=0.95):
+    def __init__(self, last_state=None, last_action=None, learning_rate=0.001, discount_factor=0.8, epsilon=0.995):
         """
         Initializes Q-Learner with given parameters.
         """

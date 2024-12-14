@@ -218,14 +218,14 @@ class Game:
             self.report()
 
         # End of learning
-        print("Learning finished!")
+        # print("Learning finished!")
         self.learner._learning = False
 
     def update_win_rate(self):
         """
         Calculates the current win rate and stores it in the win_rate_history list.
         """
-        total_games = self.win + self.loss
+        total_games = self.win + self.loss + self.tie
         if total_games > 0:
             win_rate = self.win / total_games
             self.win_rate_history.append(win_rate)
@@ -235,10 +235,10 @@ class Game:
         Reports the current win rate at intervals of self.report_every.
         """
         if self.game_count % self.num_learning_rounds == 0:
-            win_rate = self.win / (self.win + self.loss)
+            win_rate = self.win / (self.win + self.loss + self.tie)
             print(f"Game {self.game_count}: Win rate = {win_rate}")
         elif self.game_count % self.report_every == 0:
-            win_rate = self.win / (self.win + self.loss)
+            win_rate = self.win / (self.win + self.loss + self.tie)
             print(f"Game {self.game_count}: Current win rate = {win_rate}")
 
     def get_state(self, player: QLearner, dealer: Dealer):
