@@ -1,22 +1,157 @@
-# JL_Smart-Blackjack_el592_emk255_kw462_mbj49
-Max: Player and Dealer classes govern the two agents who play a game of blackjack. The Dealer class is governed by strict rules as is a dealer on a blackjack table. They must hit until they get at least 17. The player has a more complex structure in order to expand to handle different actions decided later by the learning agent. The final part I worked on was the Deck class. It needed to be changed drastically from the structure it had in the aid code. We want to be able to track the cards taken later in order to count cards and beat the house. In its current state the data structure is a dictionary that maps card names to their in game values. The draw function now takes a random sample with replacement but later will take without replacement to instill the memory factor of blackjack into our project. \
-Elliot: Originally, the aid code just had a Player class where a Q-Learner was a subclass of player. However, we realized that the dealer and player have different standards in taking action, so I created a separate Dealer class where it is also a subclass of Player. The aid code also had incorrect game implementation and my role was to identify these errors and fix them. First, the aid code defaulted the dealer to stay from 15 and above, but the correct value should have been 17. Second, the gameplay was coded such that the player and dealer alternate taking actions, but this was incorrect in that the players must take all the actions first, while the dealer taking action once the player stays and has not busted. Finally, the game did not take into account Aces, since an Ace plays as a 1 or 11, depending on the other cards in a player’s hand. So I was able to add a separate attribute in the Player class and modified the get_hand_value function to incorporate such values. \
-Katie: The AI agent we decided to use was Q-Learning because it’s a model-free reinforcement learning algorithm that works well in environments with discrete states and actions, like blackjack. The state of our environment consists of the sum of the player’s current cards and the dealer’s visible card. We utilize an epsilon greedy strategy where 90% of the time, the agent is exploiting (determining the best policy from previous rollouts) and 10% of the time the agent uses a random number generator to determine which actions to take. As of right now, the only actions are to hit or to stay. The transition function chooses the action with the highest reward. Rewards are determined by the game state which is a +1.5 for blackjack, +1 for winning, 0 for ties, and -1 for losing. The state is updated each time the player hits and once more after the dealer hits. \ 
-Eric: After training for 100000 games, we get our optimal policy where hit and stay columns represent the q-value or expected reward. Our policy has some deviations from blackjack basic strategy, but we see that we come to a win rate near 42%. This is on par with the win rate of the basic strategy of blackjack which has a win rate of around 42.22%. And we haven’t yet implemented the option to split or double which should boost our profit/loss by a large margin. \
+# Smart Blackjack: Q-Learning Agent for Optimal Blackjack Strategy
 
-To run the training: \ 
+## Project Overview
 
+This project implements a reinforcement learning agent using Q-Learning to discover optimal strategies for playing Blackjack. The agent learns through self-play over hundreds of thousands of games, developing strategies that achieve win rates comparable to basic strategy while incorporating advanced moves like splitting and doubling down.
+
+**Course:** CS 4701 - Artificial Intelligence  
+**Authors:** Elliot Kim, Max Jensen, Katie Wei, and Eric Lin
+
+## Project Structure
+
+The project consists of two main implementations:
+
+- `basic_strat/` - Initial implementation with basic hit/stay actions
+- `with_split_double/` - Enhanced implementation including splitting and doubling down actions
+
+## Features
+
+### Game Mechanics
+
+- **Complete Blackjack Implementation**: Full rule set including ace handling (1 or 11), dealer hitting on soft 17
+- **Advanced Actions**: Hit, Stay, Split, and Double Down capabilities
+- **Proper Game Flow**: Player acts first, then dealer follows standard casino rules
+
+### Reinforcement Learning
+
+- **Q-Learning Algorithm**: Model-free reinforcement learning with epsilon-greedy exploration
+- **State Representation**: Player hand value and dealer's visible card
+- **Reward Structure**:
+  - +1.5 for blackjack
+  - +1 for winning
+  - 0 for ties
+  - -1 for losing
+
+### Learning Parameters
+
+- **Learning Rate**: 0.001
+- **Discount Factor**: 0.8
+- **Epsilon**: 0.995 (90% exploitation, 10% exploration)
+- **Training Rounds**: 200,000 games
+
+## Results
+
+The Q-Learning agent achieves impressive performance:
+
+- **Win Rate**: ~42% (comparable to basic strategy's 42.22%)
+- **Strategy Learning**: Develops optimal policies through self-play
+- **Performance Visualization**: Tracked through multiple metrics and visualizations
+
+### Key Figures
+
+#### Example Visualizations
+
+Below are sample outputs generated by the Q-Learning agent:
+
+**1. compare_policy.png**  
+_Compares the learned Q-Learning policy to the standard basic strategy chart._
+
+![compare_policy.png](with_split_double/compare_policy.png)
+
+**2. analyze_grid_search.png**  
+_Shows the results of hyperparameter tuning for the Q-Learning agent._
+
+![analyze_grid_search.png](with_split_double/analyze_grid_search.png)
+
+**3. profit vs. games_played.png**  
+_Displays the agent's cumulative profit as training progresses._
+
+![profit vs. games_played.png](with_split_double/profit%20vs.%20games_played.png)
+
+## Installation & Requirements
+
+### Prerequisites
+
+- Python 3.7+
+- Required packages (see requirements.txt)
+
+### Setup
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd SmartBlackjack
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### Dependencies
+
+```
+matplotlib==3.7.2
+numpy==2.2.0
+pandas==2.0.3
+pytest==6.2.4
+```
+
+## Usage
+
+### Training the Agent
+
+```bash
+# Run the main training script
 python with_split_double/main.py
+```
 
+This will:
 
-Requirements/installations: \
-iniconfig==2.0.0
-numpy==2.1.3
-packaging==24.2
-pandas==2.2.3
-pluggy==1.5.0
-pytest==8.3.3
-python-dateutil==2.9.0.post0
-pytz==2024.2
-six==1.16.0
-tzdata==2024.2
+1. Train the Q-Learning agent for 200,000 games
+2. Test the agent for 500 additional games
+3. Generate performance visualizations
+4. Save the optimal policy to `optimal_policy.csv`
+
+### Running Tests
+
+```bash
+# Run all tests
+pytest with_split_double/
+
+# Run specific test files
+python with_split_double/test_game.py
+python with_split_double/test_q_learner.py
+python with_split_double/test_player_dealer.py
+```
+
+## Implementation Details
+
+### Core Classes
+
+- **`Game`**: Main game controller managing rounds and tracking performance
+- **`QLearner`**: Reinforcement learning agent implementing Q-Learning algorithm
+- **`Player`**: Base class for game participants with hand management
+- **`Dealer`**: Specialized player following casino dealer rules
+- **`Deck`**: Card management with tracking for potential card counting
+
+### Key Features
+
+1. **State Management**: Efficient state representation for Q-table lookup
+2. **Action Selection**: Epsilon-greedy strategy balancing exploration and exploitation
+3. **Reward Calculation**: Comprehensive reward system for different game outcomes
+4. **Policy Extraction**: Methods to extract and visualize learned strategies
+
+## Analysis & Results
+
+The project includes comprehensive analysis tools:
+
+- **Policy Comparison**: Direct comparison with basic blackjack strategy
+- **Performance Metrics**: Win rate, profit/loss tracking over time
+- **Hyperparameter Optimization**: Grid search for optimal learning parameters
+- **Visualization Tools**: Multiple plotting functions for result analysis
+
+## Future Enhancements
+
+- Card counting integration
+- Multi-deck shoe implementation
+- Advanced betting strategies
+- Tournament-style evaluation
